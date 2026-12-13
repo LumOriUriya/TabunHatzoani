@@ -124,6 +124,7 @@ function stepEmbers(dt, amt) {
 // ---------- chapters ----------
 const objs = [];
 async function buildChapter(c, i) {
+  if (c.video || c.inVideo) return;                        // this chapter is a real filmed (AI video) frame sequence, drawn by film.js
   const base = c.img.replace(".webp", "");
   const [col, hgt] = await Promise.all([tex(base + "-t.webp", true), tex(base + "-h.png", false)]);
   const img = hgt.image, cnv = document.createElement("canvas"); cnv.width = img.width; cnv.height = img.height;

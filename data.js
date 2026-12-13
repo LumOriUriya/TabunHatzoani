@@ -12,12 +12,16 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 // 3D (film3d.js): split = opens along the seam with cheese, bounce = sheds seeds, puff = thickness, size3d = width in scene units.
 // w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
 window.STORY = [
-  { img: "img/film/cookie.webp", bg: "#F6ECDB", ink: "#2A1A10", soft: "#6A5140", w: 30, tilt: 0, go: "#menu", cat: "cakes", split: false, puff: 0.38, size3d: 3.0 },
-  { img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
-  { img: "img/film/bourekas.webp", bg: "#DDBF95", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
-  { img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
+  { key: "m1", img: "img/film/stack1.webp", video: { dir: "film/stack", n: 303, span: 5 }, bg: "#F4E6D2", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
+  { key: "m2", inVideo: true, img: "img/film/stack2.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
+  { key: "m3", inVideo: true, img: "img/film/stack3.webp", bg: "#C7864C", ink: "#2A1408", soft: "#4A2A14", go: "#menu", cat: "cakes" },
+  { key: "m4", inVideo: true, img: "img/film/stack4.webp", bg: "#F2E4D0", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
+  { key: "m5", inVideo: true, img: "img/film/stack5.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
+  { key: "c2", img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
+  { key: "c3", img: "img/film/bourekas.webp", bg: "#DDBF95", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
+  { key: "c4", img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
   // bleed: a close-up that runs off the screen edge (the source photo crops it); imgM = mirrored for RTL layouts
-  { img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 60, tilt: 0, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
+  { key: "c5", img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 60, tilt: 0, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
 ];
 
 // Built-in menu: shown until the products table exists in the DB (and if the DB cannot be reached).
