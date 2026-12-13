@@ -12,7 +12,7 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 // 3D (film3d.js): split = opens along the seam with cheese, bounce = sheds seeds, puff = thickness, size3d = width in scene units.
 // w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
 window.STORY = [
-  { img: "img/film/cookie.webp", bg: "#F6ECDB", ink: "#2A1A10", soft: "#6A5140", w: 30, tilt: 0, go: "#menu", cat: "cakes", split: true, puff: 0.38, size3d: 3.0, melt: "chocolate", crumb: "#f0d7a8" },
+  { img: "img/film/cookie.webp", bg: "#F6ECDB", ink: "#2A1A10", soft: "#6A5140", w: 30, tilt: 0, go: "#menu", cat: "cakes", split: false, puff: 0.38, size3d: 3.0 },
   { img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
   { img: "img/film/bourekas.webp", bg: "#DDBF95", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
   { img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
