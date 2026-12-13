@@ -17,3 +17,5 @@ Lumou demo site for Tabun Hatzoani (bakery & café, Tel Mond / Tzoran / Kadima).
 - `tools/`: `cut.py` (background removal for film cut-outs), `shots.py`, `langtest.py` (axe, 4 langs × 3 sizes × motion).
 
 Photos: the bakery's own (tabunhatzoani.com), largest originals available (below 4K). Film cut-outs: `img/film/`.
+
+Photos: Tabun Hatzoani (tabunhatzoani.com). Cookie: "Chocolate chip cookies on cutting board" (Wikimedia Commons, CC0).
