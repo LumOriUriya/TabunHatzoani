@@ -10,6 +10,7 @@ window.Film = (function () {
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const mix = (a, b, k) => "rgb(" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k)).join(",") + ")";
   const isMobile = () => innerWidth <= 900;
+  const K = (i) => S[i].key || `c${i + 1}`;                     // text key prefix of a chapter
   film.style.setProperty("--n", n);
 
   // ---------- build ----------
@@ -18,13 +19,13 @@ window.Film = (function () {
     $("prods").innerHTML = S.map((c, i) =>
       `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 118 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
     $("copies").innerHTML = S.map((c, i) =>
-      `<div class="copy"><p class="kicker">${t(`c${i + 1}_k`)}</p><p class="t">${t(`c${i + 1}_t`)}</p><p class="p">${t(`c${i + 1}_p`)}</p></div>`).join("");
+      `<div class="copy"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
     $("chapters").innerHTML = S.map((c, i) =>
       `<li style="background:${c.bg};color:${c.ink}"><img src="${src(c)}" alt="" loading="lazy" />
-        <div><p class="kicker" style="color:${c.soft}">${t(`c${i + 1}_k`)}</p>
-        <h2>${t(`c${i + 1}_t`)}</h2><p style="color:${c.soft}">${t(`c${i + 1}_p`)}</p>
-        <a class="pill" href="${c.go}" data-cat="${c.cat || ""}">${t(`c${i + 1}_cta`)}</a></div></li>`).join("");
-    $("rail").innerHTML = S.map((c, i) => `<button type="button" aria-label="${t(`c${i + 1}_t`)}"></button>`).join("");
+        <div><p class="kicker" style="color:${c.soft}">${t(`${K(i)}_k`)}</p>
+        <h2>${t(`${K(i)}_t`)}</h2><p style="color:${c.soft}">${t(`${K(i)}_p`)}</p>
+        <a class="pill" href="${c.go}" data-cat="${c.cat || ""}">${t(`${K(i)}_cta`)}</a></div></li>`).join("");
+    $("rail").innerHTML = S.map((c, i) => `<button type="button" aria-label="${t(`${K(i)}_t`)}"></button>`).join("");
     $("rail").onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
       const i = [...$("rail").children].indexOf(b);
@@ -69,6 +70,58 @@ window.Film = (function () {
     }
   }
 
+  // ---------- video chapter: a frame sequence scrubbed by scroll (the cookie breaking) ----------
+  const mv = $("melt"), mg = mv.getContext("2d");
+  const px1c = document.createElement("canvas"); px1c.width = px1c.height = 1; const px1 = px1c.getContext("2d", { willReadFrequently: true });
+  const vids = S.map((c) => c.video ? { ...c.video, frames: [], set: "" } : null);
+  function loadFrames(v) {
+    const set = innerWidth <= 900 ? "m" : "d"; if (v.set === set) return; v.set = set; v.frames = new Array(v.n);
+    const order = []; for (const step of [16, 8, 4, 2, 1]) for (let k = 0; k < v.n; k += step) if (!order.includes(k)) order.push(k);
+    order.forEach((k) => { const im = new Image(); im.decoding = "async"; im.src = `${v.dir}/${set}/${String(k + 1).padStart(3, "0")}.webp`; im.onload = () => { v.frames[k] = im; }; });
+  }
+  vids.forEach((v) => v && loadFrames(v));
+  addEventListener("resize", () => vids.forEach((v) => v && loadFrames(v)));
+  let mvLast = -1;
+  function drawVideo(f) {
+    const j = vids.findIndex((v) => v), v = vids[j];
+    if (!v) return;
+    const span = v.span || 1, u = f - j;
+    const o = 1 - smooth(span - 1 + 0.72, span - 1 + 0.98, u);
+    mv.style.opacity = o; mv.style.visibility = o < 0.01 ? "hidden" : "visible";
+    const glc = window.Film3D && window.Film3D.canvas;      // the 3D layer has nothing to show over the filmed stages
+    if (glc) glc.style.visibility = o > 0.02 ? "hidden" : "visible";
+    if (o < 0.01) return;
+    // each clip plays while its chapter takes over, then the new stage holds still until the next one
+    let q;
+    if (span > 1) {
+      const x = u - 0.6, c = Math.floor(x);
+      q = x < 0 ? 0 : c >= span - 1 ? 1 : (c + clamp((x - c) / 0.65, 0, 1)) / (span - 1);
+    } else q = clamp(u / 0.78, 0, 1);
+    let k = Math.round(q * (v.n - 1));
+    while (k > 0 && !v.frames[k]) k--;
+    const im = v.frames[k];
+    const cw = Math.round(mv.clientWidth * DPR), ch = Math.round(mv.clientHeight * DPR);
+    if (!im || (k === mvLast && mv.width === cw && mv.height === ch)) return; mvLast = k;
+    if (mv.width !== cw || mv.height !== ch) { mv.width = cw; mv.height = ch; }
+    const cover = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
+    if (isMobile()) {
+      const w = im.naturalWidth * cover, h = im.naturalHeight * cover;
+      mg.drawImage(im, clamp(cw / 2 - w * 0.62, cw - w, 0), (ch - h) / 2, w, h);
+    } else {
+      // desktop: the product at about a third of the width, like the reference; the studio colour fills the rest
+      px1.drawImage(im, 4, 4, 1, 1, 0, 0, 1, 1); const d = px1.getImageData(0, 0, 1, 1).data, bgc = `rgb(${d[0]},${d[1]},${d[2]})`;
+      mg.fillStyle = bgc; mg.fillRect(0, 0, cw, ch);
+      const sc = cover * 0.84, w = im.naturalWidth * sc, h = im.naturalHeight * sc, x = cw * 0.68 - w * 0.6, y = (ch - h) / 2 + ch * 0.03;
+      mg.drawImage(im, x, y, w, h);
+      const fe = 90 * DPR;                                    // feather the frame's edges into the fill
+      [[x, 0, x + fe, 0, x, y, fe, h], [x + w, 0, x + w - fe, 0, x + w - fe, y, fe, h], [0, y, 0, y + fe, x, y, w, fe], [0, y + h, 0, y + h - fe, x, y + h - fe, w, fe]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
+        const gr = mg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, bgc); gr.addColorStop(1, bgc.replace("rgb", "rgba").replace(")", ",0)"));
+        mg.fillStyle = gr; mg.fillRect(rx, ry, rw, rh);
+      });
+    }
+  }
+
+
   // ---------- frame ----------
   let cur = 0, last = performance.now(), active = -1, px = 0, py = 0, tpx = 0, tpy = 0;
   addEventListener("pointermove", (e) => { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; }, { passive: true });
@@ -80,7 +133,7 @@ window.Film = (function () {
   function setActive(i) {
     if (i === active) return; active = i;
     const c = S[i];
-    cta.textContent = t(`c${i + 1}_cta`); cta.href = c.go; cta.dataset.cat = c.cat || "";
+    cta.textContent = t(`${K(i)}_cta`); cta.href = c.go; cta.dataset.cat = c.cat || "";
     $("index").textContent = `0${i + 1} — 0${n}`;
   }
   function render(f, now, dt) {
@@ -102,6 +155,7 @@ window.Film = (function () {
     if (gl && on) { gl.update(f, px, py, now, dt); stage.classList.add("has3d"); } else stage.classList.remove("has3d");
     prods.forEach((el, j) => {
       const u = f - j, c = S[j];
+      if (c.video || c.inVideo) { el.style.visibility = "hidden"; return; }
       if (u < -0.4 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
       el.style.visibility = "visible";
       const e = j === 0 ? 1 : smooth(-0.4, 0.12, u);           // rise in
@@ -129,6 +183,7 @@ window.Film = (function () {
     rails.forEach((b, j) => b.style.setProperty("--fill", clamp(f - j, 0, 1).toFixed(3)));
     $("hint").style.opacity = 1 - smooth(0, 0.2, f);
     if (on) drawParts(f, dt, 0); else g.clearRect(0, 0, cv.width, cv.height);
+    if (on) drawVideo(f); else mv.style.visibility = "hidden";
   }
 
   // CTA height below the active text block (desktop)
