@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <script>
+    (function () { var ok = ["he", "en", "ru", "ar"], q = new URLSearchParams(location.search).get("lang"), s = null;
+      try { s = localStorage.getItem("siteLang"); } catch (e) {}
+      var l = ok.indexOf(q) > -1 ? q : ok.indexOf(s) > -1 ? s : "he";
+      document.documentElement.lang = l; document.documentElement.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+      document.documentElement.dataset.motion = "off"; })();
+  </script>
+  <title>הצהרת נגישות · טאבון הצועני</title>
+  <link rel="stylesheet" href="fonts/site.css" />
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    :root { --hbg: #F7F1E7; } .top { position: sticky; box-shadow: 0 1px 0 rgba(42,26,16,.12); }
+    .doc { max-width: 46rem; padding: 3rem var(--pad) 4rem; } .doc h1 { font: 500 clamp(2.2rem, 5vw, 3.4rem)/1.05 var(--display); margin-bottom: 1.5rem; }
+    .doc h2 { font-size: 1.6rem; margin: 2rem 0 .6rem; } .doc li { margin: .3rem 0; margin-inline-start: 1.2rem; }
+  </style>
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">דילוג לתוכן</a>
+  <header class="top">
+    <a class="logo" href="./"><span class="logo-name" data-t="brand_name">טאבון הצועני</span><span class="logo-sub" lang="en" dir="ltr" aria-hidden="true">bread &amp; bakery</span></a>
+    <nav data-ta="aria-label:nav_label" aria-label="ראשי" style="display:flex"><a href="./" data-x="back">חזרה לאתר</a></nav>
+    <div class="tools">
+      <label class="sr" for="langSel" data-t="lang_label">שפה</label>
+      <select id="langSel" class="lang"></select>
+    </div>
+  </header>
+  <main id="main" tabindex="-1" class="doc">
+    <h1 data-x="title">הצהרת נגישות</h1>
+    <p data-x="intro"></p>
+    <h2 data-x="did_t"></h2>
+    <ul id="didList"></ul>
+    <h2 data-x="lim_t"></h2>
+    <p data-x="lim"></p>
+    <h2 data-x="contact_t"></h2>
+    <p data-x="contact"></p>
+    <p><span data-x="phone"></span> <bdi dir="ltr" data-b="phone"></bdi><br /><span data-x="email"></span> <bdi dir="ltr" data-b="email"></bdi></p>
+    <p data-x="updated"></p>
+  </main>
+  <footer class="foot"><p><a href="./" data-x="back">חזרה לאתר</a></p></footer>
+  <script src="brand.js"></script>
+  <script src="i18n.js"></script>
+  <script>
+    var A = {
+      he: { back: "חזרה לאתר", title: "הצהרת נגישות",
+        intro: "אנחנו רוצים שכל אחד ואחת יוכלו לגלוש באתר של טאבון הצועני. האתר נבנה לפי התקן הישראלי ת״י 5568, המבוסס על WCAG 2.0 ברמה AA.",
+        did_t: "מה עשינו", did: ["כל האתר עובד עם מקלדת, עם מסגרת מיקוד בולטת וקישור \"דילוג לתוכן\".", "מבנה ברור עם כותרות ואזורים לקוראי מסך.", "צבעי הטקסט עומדים בדרישות הניגודיות.", "האתר זמין בעברית, אנגלית, רוסית וערבית.", "כפתור אחד עוצר את כל התנועה באתר (סרט הגלילה, החלקיקים והאנימציות), והוא כבוי מראש כשהמכשיר מבקש הפחתת תנועה. כשהתנועה עצורה, הסיפור מוצג כעמוד רגיל.", "כל המידע שבסרט הגלילה קיים גם כטקסט רגיל לקוראי מסך."],
+        lim_t: "מגבלות ידועות", lim: "מוצרים שנוספו לאחרונה לתפריט עשויים להופיע בעברית בלבד עד שיתורגמו; הם מסומנים כעברית לקוראי מסך.",
+        contact_t: "פנייה בנושא נגישות", contact: "אם משהו באתר קשה לשימוש, ספרו לנו ונתקן.",
+        phone: "טלפון:", email: "דוא״ל:", updated: "עודכן לאחרונה: דצמבר 2026." },
+      en: { back: "Back to the site", title: "Accessibility statement",
+        intro: "We want everyone to be able to use the Tabun Hatzoani site. It was built to meet the Israeli standard IS 5568, which is based on WCAG 2.0 level AA.",
+        did_t: "What we did", did: ["The whole site works with a keyboard, with a visible focus outline and a \"Skip to content\" link.", "Clear structure with headings and landmarks for screen readers.", "Text colours meet the required contrast.", "The site is available in Hebrew, English, Russian and Arabic.", "One button stops all motion (the scroll film, particles and animations); it starts off when your device asks for reduced motion. With motion stopped, the story is shown as a plain page.", "Everything in the scroll film is also available as plain text for screen readers."],
+        lim_t: "Known limitations", lim: "Items added to the menu recently may appear in Hebrew until they are translated; they are marked as Hebrew for screen readers.",
+        contact_t: "Contact us about accessibility", contact: "If something on the site is hard to use, please tell us and we will fix it.",
+        phone: "Phone:", email: "Email:", updated: "Last updated: December 2026." },
+      ru: { back: "Назад на сайт", title: "Заявление о доступности",
+        intro: "Мы хотим, чтобы каждый мог пользоваться сайтом «Табун ха-Цоани». Сайт создан в соответствии с израильским стандартом IS 5568, основанным на WCAG 2.0 уровня AA.",
+        did_t: "Что мы сделали", did: ["Весь сайт работает с клавиатуры, с заметной рамкой фокуса и ссылкой «Перейти к содержимому».", "Понятная структура с заголовками и областями для программ чтения с экрана.", "Цвета текста соответствуют требованиям контрастности.", "Сайт доступен на иврите, английском, русском и арабском.", "Одна кнопка останавливает всю анимацию (фильм при прокрутке, частицы и эффекты); она выключена заранее, если устройство просит уменьшить движение. Без анимации история показана как обычная страница.", "Всё содержание фильма доступно и как обычный текст для программ чтения с экрана."],
+        lim_t: "Известные ограничения", lim: "Недавно добавленные в меню позиции могут отображаться на иврите до перевода; для программ чтения с экрана они помечены как иврит.",
+        contact_t: "Связаться с нами по вопросам доступности", contact: "Если что-то на сайте неудобно, сообщите нам, и мы это исправим.",
+        phone: "Телефон:", email: "Эл. почта:", updated: "Последнее обновление: декабрь 2026." },
+      ar: { back: "العودة إلى الموقع", title: "بيان إمكانية الوصول",
+        intro: "نريد أن يتمكن الجميع من استخدام موقع طابون هتسوعاني. بُني الموقع وفق المعيار الإسرائيلي 5568 المستند إلى WCAG 2.0 بمستوى AA.",
+        did_t: "ما قمنا به", did: ["يعمل الموقع كله بلوحة المفاتيح، مع إطار تركيز واضح ورابط \"تخطَّ إلى المحتوى\".", "بنية واضحة بعناوين ومناطق لقارئات الشاشة.", "ألوان النصوص تستوفي متطلبات التباين.", "الموقع متاح بالعبرية والإنجليزية والروسية والعربية.", "زر واحد يوقف كل الحركة (فيلم التمرير والجزيئات والرسوم المتحركة)، ويكون متوقفًا مسبقًا عندما يطلب جهازك تقليل الحركة. عند إيقاف الحركة تُعرض الحكاية كصفحة عادية.", "كل ما في فيلم التمرير متاح أيضًا كنص عادي لقارئات الشاشة."],
+        lim_t: "قيود معروفة", lim: "قد تظهر المنتجات المضافة حديثًا إلى القائمة بالعبرية حتى تُترجم؛ وهي مُعلَّمة كعبرية لقارئات الشاشة.",
+        contact_t: "تواصلوا معنا بشأن إمكانية الوصول", contact: "إذا كان هناك شيء صعب الاستخدام في الموقع، أخبرونا وسنصلحه.",
+        phone: "الهاتف:", email: "البريد الإلكتروني:", updated: "آخر تحديث: كانون الأول 2026." },
+    }[LANG];
+    try { Object.assign(BRAND, JSON.parse(localStorage.getItem("brand:" + BRAND.id) || "{}")); } catch (e) {}
+    applyI18n();
+    document.querySelectorAll("[data-x]").forEach(function (el) { el.textContent = A[el.dataset.x]; });
+    document.getElementById("didList").innerHTML = A.did.map(function (x) { return "<li>" + x + "</li>"; }).join("");
+    document.querySelectorAll("[data-b]").forEach(function (el) { var v = BRAND[el.dataset.b]; if (v) el.textContent = v; });
+    document.title = A.title + " · " + t("brand_name");
+  </script>
+</body>
+</html>

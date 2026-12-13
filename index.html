@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <script>
+    // language, direction and motion before paint (same order as i18n.js: ?lang → saved → Hebrew)
+    (function () { var ok = ["he", "en", "ru", "ar"], q = new URLSearchParams(location.search).get("lang"), s = null, m = null;
+      try { s = localStorage.getItem("siteLang"); m = localStorage.getItem("siteMotion"); } catch (e) {}
+      var l = ok.indexOf(q) > -1 ? q : ok.indexOf(s) > -1 ? s : "he", h = document.documentElement;
+      h.lang = l; h.dir = (l === "he" || l === "ar") ? "rtl" : "ltr";
+      h.dataset.motion = m || (matchMedia("(prefers-reduced-motion: reduce)").matches ? "off" : "on"); })();
+  </script>
+  <title>טאבון הצועני · בית מאפה וקפה</title>
+  <meta name="description" content="טאבון הצועני: סמבוסקים בעבודת יד, חלות, לחמים, מאפים ומגשי אירוח. תל מונד, צורן וקדימה." />
+  <link rel="preload" as="image" href="img/film/sambusak2.webp" />
+  <link rel="stylesheet" href="fonts/site.css" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main" data-t="skip">דילוג לתוכן</a>
+
+  <header class="top" id="top">
+    <a class="logo" href="./">
+      <span class="logo-name" data-t="brand_name">טאבון הצועני</span>
+      <span class="logo-sub" lang="en" dir="ltr" aria-hidden="true">bread &amp; bakery</span>
+    </a>
+    <nav data-ta="aria-label:nav_label" aria-label="ראשי">
+      <a href="#menu" data-t="nav_menu">התפריט</a>
+      <a href="#platters" data-t="nav_platters">מגשי אירוח</a>
+      <a href="#branches" data-t="nav_branches">הסניפים</a>
+    </nav>
+    <div class="tools">
+      <label class="sr" for="langSel" data-t="lang_label">שפה</label>
+      <select id="langSel" class="lang"></select>
+      <button type="button" class="motion" id="motionBtn" aria-pressed="false"><span class="motion-ico" aria-hidden="true"></span><span class="sr" id="motionLbl"></span></button>
+      <a class="signin" href="admin.html" data-t="signin">כניסה</a>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <section class="film" id="film" aria-labelledby="filmTitle">
+      <h1 id="filmTitle" class="sr"><span data-t="brand_name">טאבון הצועני</span> · <span data-t="tagline">בית מאפה וקפה</span></h1>
+      <div class="stage" id="stage">
+        <div class="visual" aria-hidden="true">
+          <canvas class="dust" id="dust"></canvas>
+          <div class="prods" id="prods"></div>
+          <div class="copies" id="copies"></div>
+          <p class="hint" id="hint"><span data-t="scroll">גללו</span><i></i></p>
+          <p class="index" id="index" dir="ltr"></p>
+        </div>
+        <a class="cta" id="filmCta" href="#menu"></a>
+        <div class="rail" id="rail" role="group" data-ta="aria-label:film_label" aria-label="הסיפור של הטאבון"></div>
+      </div>
+      <!-- the same chapters as plain content: read by screen readers, shown as the page when motion is off -->
+      <ol class="chapters" id="chapters"></ol>
+    </section>
+
+    <section class="tabun" id="story" aria-labelledby="tabunTitle">
+      <figure class="tabun-ph reveal"><img src="img/menu/sambusak-pizza.webp" alt="" loading="lazy" width="1200" height="1200" /></figure>
+      <div class="tabun-text reveal">
+        <p class="kicker" data-t="tabun_k"></p>
+        <h2 id="tabunTitle" data-t="tabun_t"></h2>
+        <p data-t="tabun_p"></p>
+      </div>
+    </section>
+
+    <section class="platters" id="platters" aria-labelledby="platTitle">
+      <div class="plat-text reveal">
+        <p class="kicker" data-t="plat_k"></p>
+        <h2 id="platTitle" data-t="plat_t"></h2>
+        <p data-t="plat_p"></p>
+        <a class="pill" id="platCta" href="#" data-t="plat_cta"></a>
+      </div>
+      <figure class="plat-ph reveal"><img src="img/menu/platter.webp" alt="" loading="lazy" width="2048" height="1365" /></figure>
+    </section>
+
+    <section class="menu" id="menu" aria-labelledby="menuTitle">
+      <div class="menu-head">
+        <h2 id="menuTitle" data-t="menu_title"></h2>
+        <p data-t="menu_lead"></p>
+      </div>
+      <div class="filters" id="filters" role="group" data-ta="aria-label:filter_label" aria-label="סינון לפי קטגוריה"></div>
+      <ul class="grid" id="grid"></ul>
+    </section>
+
+    <section class="values" aria-labelledby="valTitle">
+      <h2 id="valTitle" data-t="values_title"></h2>
+      <ul class="vals">
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">01</span><h3 data-t="v1_t"></h3><p data-t="v1_p"></p></li>
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">02</span><h3 data-t="v2_t"></h3><p data-t="v2_p"></p></li>
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">03</span><h3 data-t="v3_t"></h3><p data-t="v3_p"></p></li>
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">04</span><h3 data-t="v4_t"></h3><p data-t="v4_p"></p></li>
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">05</span><h3 data-t="v5_t"></h3><p data-t="v5_p"></p></li>
+        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">06</span><h3 data-t="v6_t"></h3><p data-t="v6_p"></p></li>
+      </ul>
+    </section>
+
+    <section class="branches" id="branches" aria-labelledby="brTitle">
+      <div class="br-head">
+        <h2 id="brTitle" data-t="branches_title"></h2>
+        <p data-t="branches_lead"></p>
+      </div>
+      <ul class="br-list" id="brList"></ul>
+      <div class="br-foot">
+        <div>
+          <h3 data-t="hours"></h3>
+          <dl class="hours" id="hours"></dl>
+        </div>
+        <div class="br-contact">
+          <a class="pill light" id="callBtn" href="#"></a>
+          <a class="link" id="mailBtn" href="#"></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p class="logo-name" data-t="brand_name"></p>
+    <p data-t="foot_note"></p>
+    <p class="social" id="social"></p>
+    <p><a href="accessibility.html" data-t="a11y_link"></a> · <a href="admin.html" data-t="admin_link"></a></p>
+    <p class="small"><span data-t="credits"></span> · © <span id="year"></span> <span data-t="brand_name"></span></p>
+  </footer>
+
+  <dialog class="item" id="itemDlg" aria-labelledby="itemName">
+    <button class="close" id="itemClose" type="button" data-ta="aria-label:close" aria-label="סגירה">×</button>
+    <div class="item-grid">
+      <img id="itemImg" alt="" />
+      <div class="item-info">
+        <p class="kicker" id="itemCat"></p>
+        <h2 id="itemName"></h2>
+        <p class="price" id="itemPrice"></p>
+        <p class="desc" id="itemDesc"></p>
+        <a class="pill" id="orderBtn" href="#"></a>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
+  <script src="data.js"></script>
+  <script src="brand.js"></script>
+  <script src="i18n.js"></script>
+  <script src="film.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
