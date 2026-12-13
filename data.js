@@ -12,8 +12,9 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 // 3D (film3d.js): split = opens along the seam with cheese, bounce = sheds seeds, puff = thickness, size3d = width in scene units.
 // w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
 window.STORY = [
-  { img: "img/film/sambusak.webp", bg: "#F1E6D3", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
-  { img: "img/film/bourekas.webp", bg: "#E4CBA6", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
+  { img: "img/film/cookie.webp", bg: "#F6ECDB", ink: "#2A1A10", soft: "#6A5140", w: 30, tilt: 0, go: "#menu", cat: "cakes", split: true, puff: 0.42, size3d: 2.9, melt: "chocolate", chips: [[0.264, 0.481, 0.053, 1.75], [0.375, 0.513, 0.049, 2.46], [0.319, 0.339, 0.054, 1.59], [0.544, 0.687, 0.058, 1.39], [0.581, 0.504, 0.048, 2.18], [0.484, 0.818, 0.052, 2.75], [0.818, 0.327, 0.049, 2.96], [0.745, 0.239, 0.038, 1.39], [0.192, 0.313, 0.037, 2.1], [0.704, 0.786, 0.039, 2.25], [0.615, 0.243, 0.057, 3.04], [0.511, 0.384, 0.04, 1.0], [0.687, 0.349, 0.048, 0.56], [0.39, 0.153, 0.041, 0.05], [0.73, 0.451, 0.047, 2.62], [0.387, 0.739, 0.053, 2.0]] },
+  { img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
+  { img: "img/film/bourekas.webp", bg: "#DDBF95", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
   { img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
   // bleed: a close-up that runs off the screen edge (the source photo crops it); imgM = mirrored for RTL layouts
   { img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 60, tilt: 0, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },

@@ -9,7 +9,10 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
 const mob = () => innerWidth <= 900;
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" }); }
+catch (e) { renderer = null; }
+if (!renderer) { window.Film3D = null; } else {
 renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
@@ -62,13 +65,16 @@ function pillow(colorT, heightT, hData, w, h, puff, side) {
   const g = new THREE.Group(); g.add(front, rear);
   return g;
 }
-function cheese(h, puff) {
+function cheese(h, puff, kind) {
   const g = new THREE.Group();
-  const mat = new THREE.MeshStandardMaterial({ color: 0xffe3a6, roughness: 0.45, metalness: 0, emissive: 0x7a4e0c, emissiveIntensity: 0.45 });
+  const mat = kind === "chocolate"
+    ? new THREE.MeshStandardMaterial({ color: 0x4a2412, roughness: 0.22, metalness: 0, emissive: 0x1a0a03, emissiveIntensity: 0.6 })
+    : new THREE.MeshStandardMaterial({ color: 0xffe3a6, roughness: 0.45, metalness: 0, emissive: 0x7a4e0c, emissiveIntensity: 0.45 });
   // strands: tubes along a sagging curve, rebuilt as the gap changes
-  for (let i = 0; i < 7; i++) {
+  const choc = kind === "chocolate";
+  for (let i = 0; i < (choc ? 5 : 7); i++) {
     const m = new THREE.Mesh(new THREE.BufferGeometry(), mat);
-    m.userData = { y: (Math.random() - 0.5) * h * 0.5, z: (Math.random() - 0.5) * puff * 0.9, r: 0.008 + Math.random() * 0.014, sag: 0.08 + Math.random() * 0.18, ph: Math.random() * 6 };
+    m.userData = { y: (Math.random() - 0.5) * h * (choc ? 0.3 : 0.5), z: (Math.random() - 0.5) * puff * 0.9, r: (choc ? 0.02 : 0.008) + Math.random() * (choc ? 0.025 : 0.014), sag: (choc ? 0.2 : 0.08) + Math.random() * 0.18, ph: Math.random() * 6 };
     g.add(m);
   }
   // the core: a soft cheese slab that fills the seam so the halves never look hollow
@@ -87,7 +93,7 @@ function strand(m, gap, now) {
 }
 // sesame seeds: instanced, fall from the product when it moves
 const seedGeo = new THREE.SphereGeometry(0.035, 8, 6); seedGeo.scale(1, 0.55, 1.6);
-const seedMat = new THREE.MeshStandardMaterial({ color: 0xf3e4c4, roughness: 0.7 });
+const seedMat = new THREE.MeshStandardMaterial({ color: 0xe8c48c, roughness: 0.8 });
 const SEEDS = 140, seeds = new THREE.InstancedMesh(seedGeo, seedMat, SEEDS); seeds.castShadow = true; scene.add(seeds);
 const sd = Array.from({ length: SEEDS }, () => ({ x: 0, y: -99, z: 0, vx: 0, vy: 0, vz: 0, rx: Math.random() * 6, ry: Math.random() * 6, life: 0 }));
 const dummy = new THREE.Object3D();
@@ -127,7 +133,27 @@ async function buildChapter(c, i) {
   const o = { root, c, W, H, puff, split: null };
   if (c.split) {
     const L = pillow(col, hgt, hData, W, H, puff, "left"), R = pillow(col, hgt, hData, W, H, puff, "right");
-    const ch = cheese(H, puff); root.add(L, R, ch);
+    const ch = cheese(H, puff, c.melt); root.add(L, R, ch);
+    // real chocolate chunks sitting in the dough, each on its own half
+    if (c.chips) {
+      const hAt = (u, v) => { const x = clamp(Math.round(u * (img.width - 1)), 0, img.width - 1), y = clamp(Math.round(v * (img.height - 1)), 0, img.height - 1); return hData.data[(y * img.width + x) * 4] / 255; };
+      const cm = new THREE.MeshPhysicalMaterial({ color: 0x3a1c0c, roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.5 });
+      // the inside of the break: a crumb face on each half so the cookie is solid, not a shell
+      const crumb = new THREE.MeshStandardMaterial({ color: 0xe9c48e, roughness: 1 });
+      const face = (sign) => {
+        const g = new THREE.PlaneGeometry(2, H, 1, 48), p = g.attributes.position, uv = g.attributes.uv;
+        for (let i = 0; i < p.count; i++) { const v = 1 - uv.getY(i), t = hAt(0.5, v) * puff; p.setX(i, (p.getX(i) > 0 ? 1 : -0.9) * t); }
+        g.computeVertexNormals();
+        const f = new THREE.Mesh(g, crumb); f.rotation.y = sign * Math.PI / 2; f.position.x = -sign * 0.005; return f;
+      };
+      L.add(face(1)); R.add(face(-1));
+      c.chips.forEach(([u, v, r, rot]) => {
+        const m = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), cm);
+        m.scale.set(r * W * 1.0, r * W * 0.72, r * W * 0.38); m.rotation.set((Math.random() - 0.5) * 0.5, (Math.random() - 0.5) * 0.5, rot); m.castShadow = true;
+        m.position.set((u - 0.5) * W, (0.5 - v) * H, hAt(u, v) * puff - r * W * 0.15);
+        (u < 0.5 ? L : R).add(m);
+      });
+    }
     o.split = { L, R, ch };
   } else {
     root.add(pillow(col, hgt, hData, W, H, puff, "all"));
@@ -174,7 +200,7 @@ function update(f, px, py, now, dt) {
       o.split.L.rotation.z = op * 0.05; o.split.R.rotation.z = -op * 0.05;
       o.split.ch.visible = op > 0.02;
       if (o.split.ch.visible) o.split.ch.children.forEach((s) => {
-        if (s.userData.blob) { s.position.set(0, -o.H * 0.08, 0); s.scale.set(Math.max(0.001, gap * 0.85), o.H * 0.11, o.puff * 0.42); return; }
+        if (s.userData.blob) { s.position.set(0, -o.H * 0.08, 0); s.scale.set(Math.max(0.001, gap * 0.85), o.H * (o.c.melt === "chocolate" ? 0.07 : 0.11), o.puff * 0.42); return; }
         strand(s, gap, now);
       });
       if (op > 0.05 && op < 0.6 && Math.random() < 0.4) { const wp = new THREE.Vector3(); r.getWorldPosition(wp); burst(wp.x, wp.y - 0.2, wp.z, 2, 1.2); }
@@ -190,3 +216,4 @@ function update(f, px, py, now, dt) {
 }
 function clear() { renderer.clear(); }
 window.Film3D = { update, ready, clear, canvas: cv };
+}
