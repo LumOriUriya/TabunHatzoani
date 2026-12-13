@@ -1,0 +1,159 @@
+// Scroll film: a sticky 100vh stage inside a tall section. Scroll progress picks the chapter; each chapter's product
+// rises in, floats, and leaves up and out of focus while the seamless backdrop colour morphs into the next chapter's.
+// Everything stops (and the chapters become plain blocks) when html[data-motion="off"].
+window.Film = (function () {
+  const S = window.STORY, n = S.length, t = window.t;
+  const $ = (id) => document.getElementById(id);
+  const root = document.documentElement, film = $("film"), stage = $("stage");
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, k) => "rgb(" + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * k)).join(",") + ")";
+  const isMobile = () => innerWidth <= 900;
+  film.style.setProperty("--n", n);
+
+  // ---------- build ----------
+  const src = (c) => (c.bleed && c.imgM && root.dir === "rtl" ? c.imgM : c.img);
+  function build() {
+    $("prods").innerHTML = S.map((c, i) =>
+      `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 118 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
+    $("copies").innerHTML = S.map((c, i) =>
+      `<div class="copy"><p class="kicker">${t(`c${i + 1}_k`)}</p><p class="t">${t(`c${i + 1}_t`)}</p><p class="p">${t(`c${i + 1}_p`)}</p></div>`).join("");
+    $("chapters").innerHTML = S.map((c, i) =>
+      `<li style="background:${c.bg};color:${c.ink}"><img src="${src(c)}" alt="" loading="lazy" />
+        <div><p class="kicker" style="color:${c.soft}">${t(`c${i + 1}_k`)}</p>
+        <h2>${t(`c${i + 1}_t`)}</h2><p style="color:${c.soft}">${t(`c${i + 1}_p`)}</p>
+        <a class="pill" href="${c.go}" data-cat="${c.cat || ""}">${t(`c${i + 1}_cta`)}</a></div></li>`).join("");
+    $("rail").innerHTML = S.map((c, i) => `<button type="button" aria-label="${t(`c${i + 1}_t`)}"></button>`).join("");
+    $("rail").onclick = (e) => {
+      const b = e.target.closest("button"); if (!b) return;
+      const i = [...$("rail").children].indexOf(b);
+      const r = film.getBoundingClientRect(), H = film.offsetHeight - innerHeight;
+      scrollTo({ top: scrollY + r.top + H * ((i + 0.3) / n), behavior: root.dataset.motion === "on" ? "smooth" : "auto" });
+    };
+  }
+  build();
+
+  const prods = [...$("prods").children], copies = [...$("copies").children], rails = [...$("rail").children];
+  const cta = $("filmCta");
+
+  // ---------- particles: sesame on the light chapters, embers on the dark one ----------
+  const cv = $("dust"), g = cv.getContext("2d");
+  let W = 0, H = 0, DPR = 1;
+  const parts = [];
+  function size() {
+    DPR = Math.min(devicePixelRatio || 1, 2);
+    W = stage.clientWidth; H = stage.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
+  }
+  for (let i = 0; i < 70; i++) parts.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, s: 0.2 + Math.random() * 0.8, a: Math.random() * 6.28, ember: i % 2 === 0 });
+  function drawParts(f, dt, vel) {
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
+    const dark = S.reduce((acc, c, i) => acc + (c.embers ? Math.max(0, 1 - Math.abs(f - i - 0.35) * 1.6) : 0), 0);
+    for (const p of parts) {
+      if (p.ember) {
+        if (dark < 0.02) continue;
+        p.y -= (0.0006 + p.s * 0.0012) * dt + vel * 0.4; p.x += Math.sin(p.a += 0.02) * 0.0004;
+        if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
+        const x = p.x * W, y = p.y * H, gl = g.createRadialGradient(x, y, 0, x, y, p.r * 4);
+        gl.addColorStop(0, `rgba(255,170,80,${0.85 * dark})`); gl.addColorStop(1, "rgba(255,120,40,0)");
+        g.fillStyle = gl; g.beginPath(); g.arc(x, y, p.r * 4, 0, 6.29); g.fill();
+      } else {
+        if (dark > 0.98) continue;
+        p.y += (0.00025 + p.s * 0.0005) * dt + vel * 0.25; p.a += 0.01;
+        if (p.y > 1.05) { p.y = -0.05; p.x = Math.random(); }
+        if (p.y < -0.06) p.y = 1.04;
+        g.save(); g.translate(p.x * W, p.y * H); g.rotate(p.a);
+        g.fillStyle = `rgba(250,238,214,${0.75 * (1 - dark)})`; g.strokeStyle = `rgba(150,110,60,${0.35 * (1 - dark)})`;
+        g.beginPath(); g.ellipse(0, 0, p.r * 1.5, p.r * 0.7, 0, 0, 6.29); g.fill(); g.stroke(); g.restore();
+      }
+    }
+  }
+
+  // ---------- frame ----------
+  let cur = 0, last = performance.now(), active = -1, px = 0, py = 0, tpx = 0, tpy = 0;
+  addEventListener("pointermove", (e) => { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; }, { passive: true });
+
+  function target() {
+    const r = film.getBoundingClientRect(), span = film.offsetHeight - innerHeight;
+    return clamp(-r.top / span, 0, 1) * n;
+  }
+  function setActive(i) {
+    if (i === active) return; active = i;
+    const c = S[i];
+    cta.textContent = t(`c${i + 1}_cta`); cta.href = c.go; cta.dataset.cat = c.cat || "";
+    $("index").textContent = `0${i + 1} — 0${n}`;
+  }
+  function render(f, now, dt) {
+    const mob = isMobile(), on = root.dataset.motion === "on";
+    const i = clamp(Math.floor(f), 0, n - 1), k = i < n - 1 ? smooth(0.68, 1, f - i) : 0;
+    const bg = k ? mix(S[i].bg, S[i + 1].bg, k) : S[i].bg;
+    const lead = k > 0.5 ? S[i + 1] : S[i];
+    stage.style.setProperty("--film-bg", bg);
+    root.style.setProperty("--ink", lead.ink); root.style.setProperty("--soft", lead.soft);
+    const inFilm = film.getBoundingClientRect().bottom > 80;
+    root.style.setProperty("--hbg", inFilm ? bg : "#F7F1E7");
+    if (!inFilm) { root.style.setProperty("--ink", "#2A1A10"); }
+    $("top").classList.toggle("solid", !inFilm);
+    setActive(clamp(Math.round(f - 0.18), 0, n - 1));
+    px += (tpx - px) * 0.05; py += (tpy - py) * 0.05;
+    const bob = on ? Math.sin(now / 900) : 0;
+
+    prods.forEach((el, j) => {
+      const u = f - j, c = S[j];
+      if (u < -0.4 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+      el.style.visibility = "visible";
+      const e = j === 0 ? 1 : smooth(-0.4, 0.12, u);           // rise in
+      const x = j === n - 1 ? 0 : smooth(0.7, 1.08, u);         // leave
+      const hold = clamp(u, 0, 0.7);
+      let y = (1 - e) * 65 - hold * 7 - x * 55;                  // vh
+      const rot = c.bleed ? 0 : c.tilt + (1 - e) * -22 + hold * 8 + x * 14;
+      const sc = (0.78 + 0.22 * e) * (1 + x * 0.35);
+      const tx = c.bleed ? `${mob ? 0 : px * -12}px` : mob ? "-50%" : `${px * -18}px`;
+      el.style.transform = `translate(${tx}, calc(-50% + ${y}vh + ${bob * 8 + py * -14}px)) rotate(${rot}deg) scale(${sc})`;
+      el.style.opacity = Math.min(e, 1 - x);
+      el.style.filter = x > 0.01 ? `blur(${x * 12}px)` : "none";
+      el.firstElementChild.style.opacity = 1 - (1 - e) * 0.8 - hold * 0.6 - x;   // floor shadow
+    });
+    copies.forEach((el, j) => {
+      const u = f - j;
+      const o = (j === 0 ? 1 : smooth(-0.12, 0.12, u)) * (j === n - 1 ? 1 : 1 - smooth(0.55, 0.78, u));
+      el.style.opacity = o;
+      el.style.visibility = o < 0.01 ? "hidden" : "visible";
+      const dy = (1 - o) * (u < 0.3 ? 30 : -30);
+      el.style.transform = mob ? `translateY(${dy}px)` : `translateY(calc(-50% + ${dy}px))`;
+    });
+    const co = copies[active] ? +copies[active].style.opacity : 1;
+    cta.classList.toggle("fade", co < 0.5);
+    rails.forEach((b, j) => b.style.setProperty("--fill", clamp(f - j, 0, 1).toFixed(3)));
+    $("hint").style.opacity = 1 - smooth(0, 0.2, f);
+    if (on) drawParts(f, dt, 0); else g.clearRect(0, 0, cv.width, cv.height);
+  }
+
+  // CTA height below the active text block (desktop)
+  function placeCta() {
+    const c = copies[active]; if (!c || isMobile()) return;
+    stage.style.setProperty("--cta-y", c.offsetHeight / 2 + 24 + "px");
+  }
+
+  function loop(now) {
+    const dt = Math.min(64, now - last); last = now;
+    if (root.dataset.motion === "on") {
+      const tg = target();
+      cur += (tg - cur) * Math.min(1, dt / 110);
+      if (Math.abs(tg - cur) < 0.0005) cur = tg;
+      render(cur, now, dt);
+      placeCta();
+    }
+    requestAnimationFrame(loop);
+  }
+  size(); addEventListener("resize", size);
+  cur = target(); render(cur, performance.now(), 16); placeCta();
+  requestAnimationFrame(loop);
+
+  // header colour when motion is off: plain cream
+  function still() {
+    if (root.dataset.motion === "off") { root.style.setProperty("--hbg", "#F7F1E7"); root.style.setProperty("--ink", "#2A1A10"); $("top").classList.add("solid"); }
+  }
+  still();
+  return { still, jump: (cat) => cat };
+})();
