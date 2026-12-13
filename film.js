@@ -98,6 +98,8 @@ window.Film = (function () {
     px += (tpx - px) * 0.05; py += (tpy - py) * 0.05;
     const bob = on ? Math.sin(now / 900) : 0;
 
+    const gl = window.Film3D;
+    if (gl && on) { gl.update(f, px, py, now, dt); stage.classList.add("has3d"); } else stage.classList.remove("has3d");
     prods.forEach((el, j) => {
       const u = f - j, c = S[j];
       if (u < -0.4 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }

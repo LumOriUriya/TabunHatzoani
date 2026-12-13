@@ -9,13 +9,14 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 
 // The scroll film: one product per chapter, floating on a seamless studio colour that morphs into the next.
 // img = the bakery's own photo with the background removed (bgremove.js); the food itself is untouched.
+// 3D (film3d.js): split = opens along the seam with cheese, bounce = sheds seeds, puff = thickness, size3d = width in scene units.
 // w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
 window.STORY = [
-  { img: "img/film/sambusak.webp", bg: "#F1E6D3", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak" },
-  { img: "img/film/bourekas.webp", bg: "#E4CBA6", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries" },
-  { img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads" },
+  { img: "img/film/sambusak.webp", bg: "#F1E6D3", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
+  { img: "img/film/bourekas.webp", bg: "#E4CBA6", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
+  { img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
   // bleed: a close-up that runs off the screen edge (the source photo crops it); imgM = mirrored for RTL layouts
-  { img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 60, tilt: 0, go: "#branches", embers: true },
+  { img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 60, tilt: 0, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
 ];
 
 // Built-in menu: shown until the products table exists in the DB (and if the DB cannot be reached).

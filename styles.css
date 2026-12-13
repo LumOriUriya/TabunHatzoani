@@ -64,6 +64,8 @@ html[dir="rtl"][data-motion="off"] .motion-ico { transform: scaleX(-1); }
 .stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .10)); }
 .dust { position: absolute; inset: 0; width: 100%; height: 100%; }
 .prods { position: absolute; inset: 0; }
+.gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.stage.has3d .prods { display: none; }
 .prod { position: absolute; top: 50%; inset-inline-end: 8vw; width: var(--w); transform-origin: 50% 60%; will-change: transform, opacity, filter; opacity: 0; }
 .prod img { width: 100%; height: auto; filter: drop-shadow(0 30px 40px rgba(40, 22, 8, .28)) drop-shadow(0 6px 10px rgba(40, 22, 8, .18)); }
 .prod.bleed { inset-inline-end: -4vw; }
