@@ -3,6 +3,9 @@
 Lumou demo site for Tabun Hatzoani (bakery & café, Tel Mond / Tzoran / Kadima). Static, GitHub Pages.
 
 - `index.html` + `styles.css`: the page. Hebrew default, he/en/ru/ar switcher.
+- `film3d.js`: the 3D product film (three.js, `vendor/`): each chapter's product is the bakery's real photo puffed into a lit solid
+  (colour texture `img/film/*-t.webp` + height map `*-h.png`), rotating and lifting with the scroll, splitting open with cheese strands,
+  shedding sesame; embers on the dark chapter. Falls back to the 2D cut-outs without WebGL.
 - `film.js`: the scroll film. A sticky stage, one product per chapter (`STORY` in `data.js`), seamless studio colour
   morphing between chapters, sesame/ember particles. Stops entirely under `html[data-motion="off"]`, where the chapters
   render as plain blocks (`#chapters`).
