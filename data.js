@@ -14,7 +14,7 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 window.STORY = [
   { key: "m1", img: "img/film/stack1.webp", video: { dir: "film/stack", n: 303, span: 5 }, bg: "#F4E6D2", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
   { key: "m2", inVideo: true, img: "img/film/stack2.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
-  { key: "m3", inVideo: true, img: "img/film/stack3.webp", bg: "#C7864C", ink: "#2A1408", soft: "#4A2A14", go: "#menu", cat: "cakes" },
+  { key: "m3", inVideo: true, img: "img/film/stack3.webp", bg: "#C7864C", ink: "#1E0E04", soft: "#2A1408", go: "#menu", cat: "cakes" },
   { key: "m4", inVideo: true, img: "img/film/stack4.webp", bg: "#F2E4D0", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
   { key: "m5", inVideo: true, img: "img/film/stack5.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
   { key: "c2", img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
