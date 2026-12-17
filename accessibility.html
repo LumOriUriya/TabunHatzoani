@@ -14,7 +14,7 @@
   <title>הצהרת נגישות · טאבון הצועני</title>
   <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="fonts/site.css" />
-  <link rel="stylesheet" href="styles.css?v=20261217a" />
+  <link rel="stylesheet" href="styles.css?v=20261217c" />
   <style>
     :root { --hbg: #F7F1E7; } .top { position: sticky; box-shadow: 0 1px 0 rgba(42,26,16,.12); }
     .doc { max-width: 46rem; padding: 3rem var(--pad) 4rem; } .doc h1 { font: 500 clamp(2.2rem, 5vw, 3.4rem)/1.05 var(--display); margin-bottom: 1.5rem; }
@@ -40,12 +40,12 @@
     <p data-x="lim"></p>
     <h2 data-x="contact_t"></h2>
     <p data-x="contact"></p>
-    <p><span data-x="phone"></span> <bdi dir="ltr" data-b="phone"></bdi><br /><span data-x="email"></span> <bdi dir="ltr" data-b="email"></bdi></p>
+    <p><span class="ph-line" hidden><span data-x="phone"></span> <bdi dir="ltr" data-b="phone"></bdi><br /></span><span data-x="email"></span> <bdi dir="ltr" data-b="email"></bdi></p>
     <p data-x="updated"></p>
   </main>
   <footer class="foot"><p><a href="./" data-x="back">חזרה לאתר</a></p></footer>
-  <script src="brand.js"></script>
-  <script src="i18n.js?v=20261217b"></script>
+  <script src="brand.js?v=20261217c"></script>
+  <script src="i18n.js?v=20261217c"></script>
   <script>
     var A = {
       he: { back: "חזרה לאתר", title: "הצהרת נגישות",
@@ -78,6 +78,7 @@
     document.querySelectorAll("[data-x]").forEach(function (el) { el.textContent = A[el.dataset.x]; });
     document.getElementById("didList").innerHTML = A.did.map(function (x) { return "<li>" + x + "</li>"; }).join("");
     document.querySelectorAll("[data-b]").forEach(function (el) { var v = BRAND[el.dataset.b]; if (v) el.textContent = v; });
+    if (BRAND.showPhone) document.querySelector(".ph-line").hidden = false;   // no phone numbers on screen for now (client, 2026-12-17)
     document.title = A.title + " · " + t("brand_name");
   </script>
 </body>

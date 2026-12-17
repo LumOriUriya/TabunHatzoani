@@ -46,7 +46,7 @@ window.I18N = {
     film_label: "The tabun's story", scroll: "Scroll",
     m1_k: "House cookies", m1_t: "Made to melt.", m1_p: "Golden butter dough baked every morning in the tabun. Soft inside, crisp at the edges.", m1_cta: "See the cookies",
     m2_k: "Dark chocolate", m2_t: "Dark at heart.", m2_p: "A block of dark chocolate lands on a warm cookie and starts to melt.", m2_cta: "See the cookies",
-    m3_k: "Marshmallow", m3_t: "Toasted to perfection.", m3_p: "A soft marshmallow, torched until the top caramelises.", m3_cta: "See the cookies",
+    m3_k: "Marshmallow", m3_t: "Torched until it caramelises.", m3_p: "A soft marshmallow with a golden top.", m3_cta: "See the cookies",
     m4_k: "Layer on layer", m4_t: "Sealed between two cookies.", m4_p: "Cookie, chocolate, marshmallow, and one more cookie to close it.", m4_cta: "See the cookies",
     m5_k: "One bite", m5_t: "Feel the melt.", m5_p: "Pressed together, the chocolate runs and the marshmallow stretches. That is how it should be, warm.", m5_cta: "See the cookies",
     c1_k: "Out of the oven, just now", c1_t: "A cookie that breaks right.", c1_p: "Golden butter dough, chocolate chips still melting. Sweet and savoury cookies, fresh every day.", c1_cta: "See the cookies",
