@@ -1,5 +1,5 @@
 // Scroll film: a sticky 100vh stage inside a tall section. Scroll progress picks the chapter; each chapter's product
-// rises in, floats, and leaves up and out of focus while the seamless backdrop colour morphs into the next chapter's.
+// rises in, floats, and leaves up and fades while the seamless backdrop colour morphs into the next chapter's.
 // Everything stops (and the chapters become plain blocks) when html[data-motion="off"].
 window.Film = (function () {
   const S = window.STORY, n = S.length, t = window.t;
@@ -19,7 +19,7 @@ window.Film = (function () {
   const src = (c) => (c.bleed && c.imgM && root.dir === "rtl" ? c.imgM : c.img);
   function build() {
     $("prods").innerHTML = S.map((c, i) =>
-      `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 118 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
+      `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 100 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
     $("copies").innerHTML = S.map((c, i) =>
       `<div class="copy${dark(c) ? " on-dark" : ""}" style="--cink:${dark(c) ? "#F3E6D3" : c.ink};--csoft:${dark(c) ? "#F3E6D3" : c.soft}"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
     $("chapters").innerHTML = S.map((c, i) =>
@@ -107,7 +107,12 @@ window.Film = (function () {
       q = x < 0 ? 0 : c >= span - 1 ? 1 : (c + clamp((x - c) / 0.3, 0, 1)) / (span - 1);
     } else q = clamp(u / 0.78, 0, 1);
     let k = Math.round(q * (v.n - 1));
+    // trim: the first frames of clip 1 show only a corner of the chocolate block at the frame's top edge (a lone
+    // grey wedge under the header); clip 1 starts at frame v.trim instead, already beside the cookie
+    const c0 = (v.n - 1) / Math.max(1, span - 1);
+    if (v.trim && k > 0 && k < c0) k = Math.round(v.trim + (k / c0) * (c0 - v.trim));
     while (k > 0 && !v.frames[k]) k--;
+    if (v.trim && k > 0 && k < v.trim) k = 0;
     const im = v.frames[k];
     const cw = Math.round(mv.clientWidth * DPR), ch = Math.round(mv.clientHeight * DPR);
     if (!im || (k === mvLast && mv.width === cw && mv.height === ch)) return; mvLast = k;
@@ -132,6 +137,7 @@ window.Film = (function () {
 
 
   // ---------- frame ----------
+  const firstCut = S.findIndex((c) => !c.video && !c.inVideo);   // the first cut-out after the filmed chapters
   let cur = 0, last = performance.now(), active = -1, px = 0, py = 0, tpx = 0, tpy = 0;
   addEventListener("pointermove", (e) => { tpx = e.clientX / innerWidth - 0.5; tpy = e.clientY / innerHeight - 0.5; }, { passive: true });
 
@@ -165,18 +171,20 @@ window.Film = (function () {
     prods.forEach((el, j) => {
       const u = f - j, c = S[j];
       if (c.video || c.inVideo) { el.style.visibility = "hidden"; return; }
-      if (u < -0.1 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+      if (u < (j === firstCut ? -0.32 : -0.1) || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
       el.style.visibility = "visible";
-      const e = j === 0 ? 1 : smooth(-0.1, 0.12, u);           // rise in, only after the current chapter is 90% done
-      const x = j === n - 1 ? 0 : smooth(0.7, 1.08, u);         // leave
-      const hold = clamp(u, 0, 0.7);
+      const lastJ = j === n - 1;
+      // rise in; the first cut-out comes up while the film fades, so the stage never shows only background
+      const e = j === 0 ? 1 : j === firstCut ? smooth(-0.3, 0.05, u) : smooth(-0.1, 0.12, u);
+      const x = lastJ ? 0 : smooth(0.85, 1.08, u);              // leave together with the headline (copy fades 0.85 → 1)
+      const hold = lastJ ? 0 : clamp(u, 0, 0.7);                // the last chapter is pinned: no drift under the header
       let y = (1 - e) * 65 - hold * 7 - x * 55;                  // vh
       const rot = c.bleed ? 0 : c.tilt + (1 - e) * -22 + hold * 8 + x * 14;
       const sc = (0.78 + 0.22 * e) * (1 + x * 0.35);
       const tx = c.bleed ? `${mob ? 0 : px * -12}px` : mob ? "-50%" : `${px * -18}px`;
-      el.style.transform = `translate(${tx}, calc(-50% + ${y}vh + ${bob * 8 + py * -14}px)) rotate(${rot}deg) scale(${sc})`;
-      el.style.opacity = Math.min(e, 1 - x);
-      el.style.filter = x > 0.01 ? `blur(${x * 12}px)` : "none";
+      const wob = lastJ ? 0 : bob * 8 + py * -14;
+      el.style.transform = `translate(${tx}, calc(-50% + ${y}vh + ${wob}px)) rotate(${rot}deg) scale(${sc})`;
+      el.style.opacity = Math.min(e, 1 - x);                      // food is never blurred: it leaves with opacity + movement only
       el.firstElementChild.style.opacity = 1 - (1 - e) * 0.8 - hold * 0.6 - x;   // floor shadow
     });
     copies.forEach((el, j) => {

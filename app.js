@@ -18,27 +18,28 @@
 
   // ---------- brand + settings (DB settings override brand.js; cached for the next visit) ----------
   function applyBrand() {
-    $("brList").innerHTML = (B.branches || []).map(([city, street]) => {
+    $("brList").innerHTML = (B.branches || []).map(([city, street, local]) => {
       const name = t("city." + city) !== "city." + city ? t("city." + city) : city;
-      return `<li><h3>${esc(name)}</h3><p lang="he" dir="rtl">${esc(street)}</p>
+      const shown = (L !== "he" && local && local[L]) || street, heb = L !== "he" && shown === street;
+      return `<li><h3>${esc(name)}</h3><p${heb ? ' lang="he" dir="rtl"' : ""}>${esc(shown)}</p>
         <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("טאבון הצועני " + street)}" target="_blank" rel="noopener">${esc(t("directions"))} <span class="sr">${esc(name)} ${esc(t("new_tab"))}</span></a></li>`;
     }).join("");
     const day = (d) => t("days." + d) !== "days." + d ? t("days." + d) : d;
     $("hours").innerHTML = (B.hours || []).map(([d, h]) => `<div><dt>${esc(day(d))}</dt><dd>${esc(day(h))}</dd></div>`).join("");
-    $("callBtn").href = tel(); $("callBtn").innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(B.phone)}</bdi>`;
-    $("callTop").href = tel(); $("sheetCall").href = tel(); $("sheetCall").innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(B.phone)}</bdi>`;
+    // phone numbers stay in brand.js / settings but are not shown until the bakery asks (client, 2026-12-17)
     $("mailBtn").href = "mailto:" + B.email; $("mailBtn").innerHTML = `${esc(t("email"))}: <bdi dir="ltr">${esc(B.email)}</bdi>`;
     $("social").innerHTML = [["Instagram", B.instagram], ["Facebook", B.facebook]].filter(([, u]) => u)
       .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" lang="en" dir="ltr">${n}<span class="sr"> ${esc(t("new_tab"))}</span></a>`).join("");
     setOrder($("platCta"), t("cat.platters"));
     document.title = `${t("brand_name")} · ${t("tagline")}`;
   }
-  // order links: WhatsApp with the item named, or a phone call
+  // order links: WhatsApp with the item named; without WhatsApp, the branches (no phone numbers on screen for now)
   function setOrder(a, item, label) {
     if (B.whatsapp) {
       a.href = `https://wa.me/${B.whatsapp}?text=${encodeURIComponent(t("wa_msg", { item }))}`; a.target = "_blank"; a.rel = "noopener";
       if (label) a.textContent = t("order_wa");
-    } else { a.href = tel(); a.removeAttribute("target"); if (label) a.textContent = t("order_call"); }
+    } else if (B.showPhone && B.phone) { a.href = tel(); a.removeAttribute("target"); if (label) a.textContent = t("order_call"); }
+    else { a.href = "#branches"; a.removeAttribute("target"); if (label) a.textContent = t("c5_cta"); }
   }
   const cacheKey = "brand:" + B.id;
   try { Object.assign(B, JSON.parse(localStorage.getItem(cacheKey) || "{}")); } catch {}
@@ -46,9 +47,9 @@
   applyBrand();
   $("year").textContent = new Date().getFullYear();
 
-  // ---------- phones and tablets (<=900px): logo + call + one menu button; links, language, motion and sign-in live in the sheet ----------
+  // ---------- phones and tablets (<=900px): logo + menu link + one menu button; links, language, motion and sign-in live in the sheet ----------
   (function sheet() {
-    const btn = $("menuBtn"), sh = $("sheet"), top = $("top"), tools = top.querySelector(".tools"), call = $("callTop");
+    const btn = $("menuBtn"), sh = $("sheet"), top = $("top"), tools = top.querySelector(".tools"), call = $("topCta");
     const nav = top.querySelector("nav"), mq = matchMedia("(max-width: 900px)");
     const parts = [nav, tools.querySelector('label[for="langSel"]'), $("langSel"), $("motionBtn"), tools.querySelector(".signin")];
     const row = document.createElement("div"); row.className = "sheet-row";
@@ -132,6 +133,7 @@
     open(items.find((p) => String(p.id) === b.dataset.id), b);
   };
   $("itemClose").onclick = () => $("itemDlg").close();
+  $("orderBtn").addEventListener("click", () => { if ($("orderBtn").getAttribute("href").startsWith("#")) { lastFocus = null; $("itemDlg").close(); } });
   $("itemDlg").addEventListener("click", (e) => { if (e.target === $("itemDlg")) $("itemDlg").close(); });
   $("itemDlg").addEventListener("close", () => lastFocus?.focus());
   render();
