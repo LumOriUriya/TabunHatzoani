@@ -46,7 +46,7 @@ window.Film = (function () {
     DPR = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
   }
-  for (let i = 0; i < 70; i++) parts.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, s: 0.2 + Math.random() * 0.8, a: Math.random() * 6.28, ember: i % 2 === 0 });
+  for (let i = 0; i < 36; i++) parts.push({ x: Math.random(), y: Math.random(), r: 1 + Math.random() * 2.2, s: 0.2 + Math.random() * 0.8, a: Math.random() * 6.28, ember: true });  // embers only: no flakes drifting over food
   function drawParts(f, dt, vel) {
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const dark = S.reduce((acc, c, i) => acc + (c.embers ? Math.max(0, 1 - Math.abs(f - i - 0.35) * 1.6) : 0), 0);
