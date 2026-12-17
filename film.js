@@ -41,7 +41,7 @@ window.Film = (function () {
   // ---------- particles: sesame on the light chapters, embers on the dark one ----------
   const cv = $("dust"), g = cv.getContext("2d");
   let W = 0, H = 0, DPR = 1;
-  const parts = [];
+  const parts = []; let glowT = 0;
   function size() {
     DPR = Math.min(devicePixelRatio || 1, 2);
     W = stage.clientWidth; H = stage.clientHeight; cv.width = W * DPR; cv.height = H * DPR;
@@ -50,9 +50,16 @@ window.Film = (function () {
   function drawParts(f, dt, vel) {
     g.setTransform(DPR, 0, 0, DPR, 0, 0); g.clearRect(0, 0, W, H);
     const dark = S.reduce((acc, c, i) => acc + (c.embers ? Math.max(0, 1 - Math.abs(f - i - 0.35) * 1.6) : 0), 0);
+    // dark chapter: a soft oven glow rising from the bottom edge — no floating dots near the food (2026-12-17)
+    if (dark >= 0.02) {
+      glowT += dt * 0.0012; const br = 0.8 + Math.sin(glowT) * 0.2;
+      const gl = g.createRadialGradient(W / 2, H * 1.08, 0, W / 2, H * 1.08, Math.max(W, H) * 0.62);
+      gl.addColorStop(0, `rgba(255,150,60,${0.34 * dark * br})`); gl.addColorStop(0.55, `rgba(200,90,30,${0.12 * dark * br})`); gl.addColorStop(1, "rgba(120,50,20,0)");
+      g.fillStyle = gl; g.fillRect(0, 0, W, H);
+    }
     for (const p of parts) {
       if (p.ember) {
-        if (dark < 0.02) continue;
+        continue;
         p.y -= (0.0006 + p.s * 0.0012) * dt + vel * 0.4; p.x += Math.sin(p.a += 0.02) * 0.0004;
         if (p.y < -0.05) { p.y = 1.05; p.x = Math.random(); }
         const x = p.x * W, y = p.y * H, gl = g.createRadialGradient(x, y, 0, x, y, p.r * 4);

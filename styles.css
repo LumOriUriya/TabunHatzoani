@@ -209,3 +209,5 @@ html[data-motion="on"] .reveal.in { opacity: 1; transform: none; }
   .signin { padding: .35rem .7rem; }
   .lang { padding: .3rem .5rem; }
 }
+/* phones: two-up menu like Poilâne / Ladurée (benchmark 2026-12-17) */
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.9rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.08rem; line-height: 1.25; } html:lang(ar) .card h3 { font-size: 1rem; } .card .meta { font-size: .8rem; } .card .cat { font-size: .66rem; letter-spacing: .08em; } }
