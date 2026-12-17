@@ -15,7 +15,8 @@
   <title>טאבון הצועני · בית מאפה וקפה</title>
   <meta name="description" content="טאבון הצועני: סמבוסקים בעבודת יד, חלות, לחמים, מאפים ומגשי אירוח. תל מונד, צורן וקדימה." />
   <link rel="stylesheet" href="fonts/site.css" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" href="img/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css?v=20261217a" />
 </head>
 <body>
   <a class="skip" href="#main" data-t="skip">דילוג לתוכן</a>
@@ -35,6 +36,11 @@
       <select id="langSel" class="lang"></select>
       <button type="button" class="motion" id="motionBtn" aria-pressed="false"><span class="motion-ico" aria-hidden="true"></span><span class="sr" id="motionLbl"></span></button>
       <a class="signin" href="admin.html" data-t="signin">כניסה</a>
+      <a class="call-top" id="callTop" href="tel:+97297968968" data-t="call">התקשרו</a>
+      <button type="button" class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="sheet"><span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span><span class="sr" data-t="menu_open">תפריט האתר</span></button>
+    </div>
+    <div class="sheet" id="sheet" hidden>
+      <a class="sheet-call" id="sheetCall" href="tel:+97297968968"></a>
     </div>
   </header>
 
@@ -88,12 +94,12 @@
     <section class="values" aria-labelledby="valTitle">
       <h2 id="valTitle" data-t="values_title"></h2>
       <ul class="vals">
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">01</span><h3 data-t="v1_t"></h3><p data-t="v1_p"></p></li>
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">02</span><h3 data-t="v2_t"></h3><p data-t="v2_p"></p></li>
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">03</span><h3 data-t="v3_t"></h3><p data-t="v3_p"></p></li>
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">04</span><h3 data-t="v4_t"></h3><p data-t="v4_p"></p></li>
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">05</span><h3 data-t="v5_t"></h3><p data-t="v5_p"></p></li>
-        <li class="reveal"><span class="n" aria-hidden="true" dir="ltr">06</span><h3 data-t="v6_t"></h3><p data-t="v6_p"></p></li>
+        <li class="reveal"><h3 data-t="v1_t"></h3><p data-t="v1_p"></p></li>
+        <li class="reveal"><h3 data-t="v2_t"></h3><p data-t="v2_p"></p></li>
+        <li class="reveal"><h3 data-t="v3_t"></h3><p data-t="v3_p"></p></li>
+        <li class="reveal"><h3 data-t="v4_t"></h3><p data-t="v4_p"></p></li>
+        <li class="reveal"><h3 data-t="v5_t"></h3><p data-t="v5_p"></p></li>
+        <li class="reveal"><h3 data-t="v6_t"></h3><p data-t="v6_p"></p></li>
       </ul>
     </section>
 
@@ -139,11 +145,11 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js" integrity="sha384-52qrr4g2otI6DO3GY9aVkrMvpcIQmZsUFXzMF3SqV/x7cWDxfdXmNBaNj1lio1MV" crossorigin="anonymous"></script>
-  <script src="data.js"></script>
-  <script src="brand.js"></script>
-  <script src="i18n.js"></script>
+  <script src="data.js?v=20261217a"></script>
+  <script src="brand.js?v=20261217a"></script>
+  <script src="i18n.js?v=20261217a"></script>
   <!-- film3d.js (3D split pastries) removed 2026-12-17: it rendered the food dark, with slime-like strands and a falling piece that read as an insect -->
-  <script src="film.js"></script>
-  <script src="app.js"></script>
+  <script src="film.js?v=20261217a"></script>
+  <script src="app.js?v=20261217a"></script>
 </body>
 </html>

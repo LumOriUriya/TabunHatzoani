@@ -14,12 +14,14 @@ window.Film = (function () {
   film.style.setProperty("--n", n);
 
   // ---------- build ----------
+  const lum = (h) => hex(h).reduce((a, v, i) => a + v * [0.299, 0.587, 0.114][i], 0) / 255;
+  const dark = (c) => lum(c.bg) < 0.4;                         // dark stage: text in #F3E6D3
   const src = (c) => (c.bleed && c.imgM && root.dir === "rtl" ? c.imgM : c.img);
   function build() {
     $("prods").innerHTML = S.map((c, i) =>
       `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 118 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
     $("copies").innerHTML = S.map((c, i) =>
-      `<div class="copy"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
+      `<div class="copy${dark(c) ? " on-dark" : ""}" style="--cink:${dark(c) ? "#F3E6D3" : c.ink};--csoft:${dark(c) ? "#F3E6D3" : c.soft}"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
     $("chapters").innerHTML = S.map((c, i) =>
       `<li style="background:${c.bg};color:${c.ink}"><img src="${src(c)}" alt="" loading="lazy" />
         <div><p class="kicker" style="color:${c.soft}">${t(`${K(i)}_k`)}</p>
@@ -101,8 +103,8 @@ window.Film = (function () {
     // each clip plays while its chapter takes over, then the new stage holds still until the next one
     let q;
     if (span > 1) {
-      const x = u - 0.6, c = Math.floor(x);
-      q = x < 0 ? 0 : c >= span - 1 ? 1 : (c + clamp((x - c) / 0.65, 0, 1)) / (span - 1);
+      const x = u - 0.82, c = Math.floor(x);
+      q = x < 0 ? 0 : c >= span - 1 ? 1 : (c + clamp((x - c) / 0.3, 0, 1)) / (span - 1);
     } else q = clamp(u / 0.78, 0, 1);
     let k = Math.round(q * (v.n - 1));
     while (k > 0 && !v.frames[k]) k--;
@@ -145,7 +147,7 @@ window.Film = (function () {
   }
   function render(f, now, dt) {
     const mob = isMobile(), on = root.dataset.motion === "on";
-    const i = clamp(Math.floor(f), 0, n - 1), k = i < n - 1 ? smooth(0.68, 1, f - i) : 0;
+    const i = clamp(Math.floor(f), 0, n - 1), k = i < n - 1 ? smooth(0.8, 1, f - i) : 0;
     const bg = k ? mix(S[i].bg, S[i + 1].bg, k) : S[i].bg;
     const lead = k > 0.5 ? S[i + 1] : S[i];
     stage.style.setProperty("--film-bg", bg);
@@ -163,9 +165,9 @@ window.Film = (function () {
     prods.forEach((el, j) => {
       const u = f - j, c = S[j];
       if (c.video || c.inVideo) { el.style.visibility = "hidden"; return; }
-      if (u < -0.4 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+      if (u < -0.1 || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
       el.style.visibility = "visible";
-      const e = j === 0 ? 1 : smooth(-0.4, 0.12, u);           // rise in
+      const e = j === 0 ? 1 : smooth(-0.1, 0.12, u);           // rise in, only after the current chapter is 90% done
       const x = j === n - 1 ? 0 : smooth(0.7, 1.08, u);         // leave
       const hold = clamp(u, 0, 0.7);
       let y = (1 - e) * 65 - hold * 7 - x * 55;                  // vh
@@ -179,7 +181,7 @@ window.Film = (function () {
     });
     copies.forEach((el, j) => {
       const u = f - j;
-      const o = (j === 0 ? 1 : smooth(-0.12, 0.12, u)) * (j === n - 1 ? 1 : 1 - smooth(0.55, 0.78, u));
+      const o = (j === 0 ? 1 : smooth(0, 0.12, u)) * (j === n - 1 ? 1 : 1 - smooth(0.85, 1, u));   // full by 15%, held to 85%
       el.style.opacity = o;
       el.style.visibility = o < 0.01 ? "hidden" : "visible";
       const dy = (1 - o) * (u < 0.3 ? 30 : -30);
@@ -188,6 +190,8 @@ window.Film = (function () {
     const co = copies[active] ? +copies[active].style.opacity : 1;
     cta.classList.toggle("fade", co < 0.5);
     rails.forEach((b, j) => b.style.setProperty("--fill", clamp(f - j, 0, 1).toFixed(3)));
+    const end = f / n >= 0.98;                                  // last 2%: no stranded counter / bars below the film
+    stage.classList.toggle("ended", end);
     $("hint").style.opacity = 1 - smooth(0, 0.2, f);
     if (on) drawParts(f, dt, 0); else g.clearRect(0, 0, cv.width, cv.height);
     if (on) drawVideo(f); else mv.style.visibility = "hidden";

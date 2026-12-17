@@ -26,6 +26,7 @@
     const day = (d) => t("days." + d) !== "days." + d ? t("days." + d) : d;
     $("hours").innerHTML = (B.hours || []).map(([d, h]) => `<div><dt>${esc(day(d))}</dt><dd>${esc(day(h))}</dd></div>`).join("");
     $("callBtn").href = tel(); $("callBtn").innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(B.phone)}</bdi>`;
+    $("callTop").href = tel(); $("sheetCall").href = tel(); $("sheetCall").innerHTML = `${esc(t("call"))} <bdi dir="ltr">${esc(B.phone)}</bdi>`;
     $("mailBtn").href = "mailto:" + B.email; $("mailBtn").innerHTML = `${esc(t("email"))}: <bdi dir="ltr">${esc(B.email)}</bdi>`;
     $("social").innerHTML = [["Instagram", B.instagram], ["Facebook", B.facebook]].filter(([, u]) => u)
       .map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener" lang="en" dir="ltr">${n}<span class="sr"> ${esc(t("new_tab"))}</span></a>`).join("");
@@ -44,6 +45,24 @@
   window.applyI18n();
   applyBrand();
   $("year").textContent = new Date().getFullYear();
+
+  // ---------- phones and tablets (<=900px): logo + call + one menu button; links, language, motion and sign-in live in the sheet ----------
+  (function sheet() {
+    const btn = $("menuBtn"), sh = $("sheet"), top = $("top"), tools = top.querySelector(".tools"), call = $("callTop");
+    const nav = top.querySelector("nav"), mq = matchMedia("(max-width: 900px)");
+    const parts = [nav, tools.querySelector('label[for="langSel"]'), $("langSel"), $("motionBtn"), tools.querySelector(".signin")];
+    const row = document.createElement("div"); row.className = "sheet-row";
+    const set = (open) => { btn.setAttribute("aria-expanded", String(open)); sh.hidden = !open; };
+    function place() {
+      if (mq.matches) { sh.insertBefore(nav, sh.firstChild); parts.slice(1).forEach((n) => row.appendChild(n)); sh.appendChild(row); }
+      else { set(false); top.insertBefore(nav, tools); parts.slice(1).forEach((n) => tools.insertBefore(n, call)); }
+    }
+    btn.onclick = (e) => { e.stopPropagation(); const open = sh.hidden; set(open); if (open) sh.querySelector("a, button, select").focus(); };
+    sh.addEventListener("click", (e) => { if (e.target.closest("nav a")) set(false); });
+    document.addEventListener("click", (e) => { if (!sh.hidden && !sh.contains(e.target) && !btn.contains(e.target)) set(false); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !sh.hidden) { set(false); btn.focus(); } });
+    mq.addEventListener("change", place); place();
+  })();
 
   // ---------- motion control (one button stops the film, particles and reveals) ----------
   function syncMotion() {

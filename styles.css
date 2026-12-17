@@ -52,6 +52,22 @@ html[dir="rtl"] .top nav a { background-position: 100% 100%; }
 .lang { background: transparent; border: 1px solid currentColor; border-radius: 999px; padding: .35rem .8rem; font-size: .85rem; }
 .lang option { color: #1A0F08; background: #fff; }
 .signin { white-space: nowrap; text-decoration: none; font-weight: 600; font-size: .85rem; border: 1px solid currentColor; border-radius: 999px; padding: .4rem 1rem; }
+.call-top, .menu-btn { display: none; }
+.call-top { align-items: center; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; background: #22160F; color: #F7F1E7; text-decoration: none; font-weight: 700; font-size: .92rem; white-space: nowrap; box-shadow: 0 0 0 1px rgba(247, 241, 231, .35); }
+.menu-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid currentColor; background: transparent; cursor: pointer; place-items: center; padding: 0; }
+.menu-ico { display: grid; gap: 5px; width: 18px; }
+.menu-ico i { display: block; height: 2px; background: currentColor; transition: transform .2s, opacity .2s; }
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(2) { opacity: 0; }
+.menu-btn[aria-expanded="true"] .menu-ico i:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.sheet { position: absolute; top: 100%; inset-inline: 0; background: var(--cream); color: var(--ink0); padding: .6rem var(--pad) 1.6rem; box-shadow: 0 24px 40px -20px rgba(42, 26, 16, .4); border-top: 1px solid var(--line); max-height: calc(100svh - 4.5rem); overflow-y: auto; }
+.sheet[hidden] { display: none; }
+.sheet nav { display: grid; gap: 0; margin: 0; }
+.sheet nav a { display: flex; align-items: center; min-height: 3.3rem; font: 500 1.6rem/1.1 var(--display); border-bottom: 1px solid var(--line); background: none; padding: 0; }
+.sheet-call { display: flex; justify-content: center; align-items: center; gap: .5rem; min-height: 48px; margin: 1.2rem 0 1rem; border-radius: 999px; background: #22160F; color: #F7F1E7; text-decoration: none; font-weight: 700; }
+.sheet-row { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; }
+.sheet-row .lang, .sheet-row .signin { min-height: 44px; display: inline-flex; align-items: center; }
+.sheet-row .motion { width: 44px; height: 44px; }
 .motion { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid currentColor; background: transparent; cursor: pointer; display: grid; place-items: center; }
 .motion-ico { width: 10px; height: 12px; border-inline: 3px solid currentColor; }
 html[data-motion="off"] .motion-ico { border: 0; width: 0; height: 0; border-block: 6px solid transparent; border-inline-start: 10px solid currentColor; }
@@ -77,11 +93,12 @@ html[dir="rtl"] .melt { transform: scaleX(-1); }
 .prod .floor { position: absolute; left: 10%; right: 10%; bottom: -9%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 16, 6, .32), transparent); filter: blur(6px); }
 .copies { position: absolute; inset: 0; pointer-events: none; }
 .copy { position: absolute; inset-inline-start: var(--pad); top: 50%; width: min(36vw, 34rem); transform: translateY(-50%); opacity: 0; }
-.copy .kicker { color: var(--soft); }
+.copy { color: var(--cink, var(--ink)); }
+.copy .kicker { color: var(--csoft, var(--soft)); }
 .copy .t { text-wrap: balance; font: 500 clamp(2.8rem, 6.4vw, 6.6rem)/.95 var(--display); letter-spacing: -.015em; margin-bottom: 1.4rem; }
 html:lang(ar) .copy .t { font-weight: 700; line-height: 1.2; font-size: clamp(2.2rem, 5vw, 4.8rem); }
 html:lang(ru) .copy .t { font-size: clamp(2.4rem, 5.4vw, 5.6rem); }
-.copy .p { max-width: 28rem; color: var(--soft); font-size: 1.08rem; }
+.copy .p { max-width: 28rem; color: var(--csoft, var(--soft)); font-size: 1.08rem; }
 .cta { position: absolute; z-index: 3; inset-inline-start: var(--pad); top: calc(50% + var(--cta-y, 9rem)); color: var(--ink); display: inline-flex; align-items: center; gap: .6rem; border: 1px solid currentColor; border-radius: 999px; padding: .75rem 1.6rem; text-decoration: none; font-weight: 600; font-size: .95rem; transition: background .3s, color .3s, opacity .4s; }
 .cta::after { content: "←"; }
 html[dir="ltr"] .cta::after { content: "→"; }
@@ -99,6 +116,10 @@ html[dir="ltr"] .index { left: auto; right: var(--pad); }
 .rail button::after { opacity: 1; transform: scaleX(var(--fill, 0)); transform-origin: right; }
 html[dir="ltr"] .rail button::after { transform-origin: left; }
 .chapters { list-style: none; }
+/* end of the film (progress >= .98): counter, bars and CTA leave, and the next section follows straight on */
+.stage .rail, .stage .index, .stage .cta { transition: opacity .35s, visibility .35s; }
+.stage.ended .rail, .stage.ended .index, .stage.ended .cta, .stage.ended .hint { opacity: 0 !important; visibility: hidden; }
+html[data-motion="on"] .film + .tabun { padding-top: clamp(2.5rem, 4vw, 3.5rem); }
 html[data-motion="on"] .chapters { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 /* motion off: the chapters become plain colour blocks */
@@ -185,7 +206,9 @@ html[data-motion="on"] .reveal.in { opacity: 1; transform: none; }
 /* ---------- small screens ---------- */
 @media (max-width: 900px) {
   .top { gap: 1rem; padding: .8rem var(--pad); }
-  .top nav { display: none; }
+  .top > nav { display: none; }
+  .call-top { display: inline-flex; }
+  .menu-btn { display: grid; }
   .tools { margin-inline-start: auto; gap: .5rem; }
   .logo-name { font-size: 1.25rem; }
   .prod { top: 32%; inset-inline-end: auto; left: 50%; right: auto; width: var(--wm); }
@@ -206,8 +229,7 @@ html[data-motion="on"] .reveal.in { opacity: 1; transform: none; }
 }
 @media (max-width: 380px) {
   .logo-sub { display: none; }
-  .signin { padding: .35rem .7rem; }
-  .lang { padding: .3rem .5rem; }
+  .call-top { padding: 0 .9rem; }
 }
 /* phones: two-up menu like Poilâne / Ladurée (benchmark 2026-12-17) */
 @media (max-width: 600px) { .grid { grid-template-columns: 1fr 1fr; gap: 1.9rem .9rem; } .card .ph { margin-bottom: .6rem; } .card h3 { font-size: 1.08rem; line-height: 1.25; } html:lang(ar) .card h3 { font-size: 1rem; } .card .meta { font-size: .8rem; } .card .cat { font-size: .66rem; letter-spacing: .08em; } }
