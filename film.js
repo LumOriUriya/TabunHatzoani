@@ -16,10 +16,10 @@ window.Film = (function () {
   // ---------- build ----------
   const lum = (h) => hex(h).reduce((a, v, i) => a + v * [0.299, 0.587, 0.114][i], 0) / 255;
   const dark = (c) => lum(c.bg) < 0.4;                         // dark stage: text in #F3E6D3
-  const src = (c) => (c.bleed && c.imgM && root.dir === "rtl" ? c.imgM : c.img);
+  const src = (c) => (c.imgM && root.dir === "rtl" ? c.imgM : c.img);
   function build() {
     $("prods").innerHTML = S.map((c, i) =>
-      `<div class="prod${c.bleed ? " bleed" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 100 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
+      `<div class="prod${c.bleed ? " bleed" : ""}${c.cut ? " cut" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 100 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
     $("copies").innerHTML = S.map((c, i) =>
       `<div class="copy${dark(c) ? " on-dark" : ""}" style="--cink:${dark(c) ? "#F3E6D3" : c.ink};--csoft:${dark(c) ? "#F3E6D3" : c.soft}"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
     $("chapters").innerHTML = S.map((c, i) =>
