@@ -17,11 +17,13 @@ window.STORY = [
   { key: "m3", inVideo: true, img: "img/film/stack3.webp", bg: "#C7864C", ink: "#1E0E04", soft: "#2A1408", go: "#menu", cat: "cakes" },
   { key: "m4", inVideo: true, img: "img/film/stack4.webp", bg: "#F2E4D0", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
   { key: "m5", inVideo: true, img: "img/film/stack5.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
-  { key: "c2", img: "img/film/sambusak.webp", bg: "#EAD6B8", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
-  { key: "c3", img: "img/film/bourekas.webp", bg: "#DDBF95", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
-  { key: "c4", img: "img/film/rolls.webp", bg: "#CFA374", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
-  // bleed: the wide close-up, kept whole inside the frame and pinned (no drift); imgM = mirrored for RTL layouts
-  { key: "c5", img: "img/film/sambusak2.webp", imgM: "img/film/sambusak2-m.webp", bleed: true, bg: "#22160F", ink: "#F4EADB", soft: "#CDBBA5", w: 52, tilt: 0, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
+  { key: "c2", img: "img/film/sambusak.webp", bg: "#EFDFC5", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
+  { key: "c3", img: "img/film/bourekas.webp", bg: "#E3C79F", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
+  { key: "c4", img: "img/film/rolls.webp", bg: "#D2A46F", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
+  // cut: the photo's own cropped end faces the screen edge and fades into the backdrop, so the bread sits whole inside the
+  // frame (no longer cut off by the edge, 2026-12-18); imgM = mirrored for RTL layouts. bg: the cut-out holds deepen from
+  // cream (c2) through sand and golden to a deep toast crust (c5) as the items bake.
+  { key: "c5", img: "img/film/sambusak2-c.webp", imgM: "img/film/sambusak2-cm.webp", cut: true, bg: "#5E3A20", ink: "#F4EADB", soft: "#E6D3BB", w: 44, tilt: -3, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
 ];
 
 // Built-in menu: shown until the products table exists in the DB (and if the DB cannot be reached).

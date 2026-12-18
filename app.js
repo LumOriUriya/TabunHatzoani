@@ -22,7 +22,7 @@
       const name = t("city." + city) !== "city." + city ? t("city." + city) : city;
       const shown = (L !== "he" && local && local[L]) || street, heb = L !== "he" && shown === street;
       return `<li><h3>${esc(name)}</h3><p${heb ? ' lang="he" dir="rtl"' : ""}>${esc(shown)}</p>
-        <a class="link" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("טאבון הצועני " + street)}" target="_blank" rel="noopener">${esc(t("directions"))} <span class="sr">${esc(name)} ${esc(t("new_tab"))}</span></a></li>`;
+        <a class="pill light" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent("טאבון הצועני " + street)}" target="_blank" rel="noopener">${esc(t("directions"))}<span class="sr"> ${esc(name)} ${esc(t("new_tab"))}</span></a></li>`;
     }).join("");
     const day = (d) => t("days." + d) !== "days." + d ? t("days." + d) : d;
     $("hours").innerHTML = (B.hours || []).map(([d, h]) => `<div><dt>${esc(day(d))}</dt><dd>${esc(day(h))}</dd></div>`).join("");
