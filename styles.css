@@ -40,6 +40,7 @@ html[dir="ltr"] .pill:hover::after { transform: translateX(4px); }
 
 /* ---------- header ---------- */
 .top { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; gap: 2rem; padding: 1rem var(--pad); color: var(--ink); background: var(--hbg); transition: color .5s, background .5s, box-shadow .5s; }
+.top.on-hero { transition: box-shadow .5s; }
 .top.solid { box-shadow: 0 1px 0 rgba(42, 26, 16, .12); }
 .logo { white-space: nowrap; display: flex; flex-direction: column; text-decoration: none; line-height: 1; }
 .logo-name { font: 700 1.55rem/1 "Frank Ruhl Libre", serif; letter-spacing: -.01em; }
@@ -84,9 +85,14 @@ html[dir="rtl"][data-motion="off"] .motion-ico { transform: scaleX(-1); }
   -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
 html[dir="rtl"] .hero-video { transform: translateY(-50%) scaleX(-1); }
+.hero-poster { z-index: 0; }
+.hero-stage .hero-video:not(.hero-poster) { z-index: 0; }
+/* text-side scrim: hero.js sets its strength so the text keeps 4.5:1 even on the grey frames between chapters */
+.hero-stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to left, var(--scrim, transparent) 0, var(--scrim, transparent) 38%, transparent 62%); transition: background .3s; }
+html[dir="ltr"] .hero-stage::before { background: linear-gradient(to right, var(--scrim, transparent) 0, var(--scrim, transparent) 38%, transparent 62%); }
 .hcopies { position: absolute; inset: 0; pointer-events: none; }
-.hcopy { position: absolute; z-index: 2; inset-inline-start: var(--pad); top: 50%; width: min(36vw, 34rem); transform: translateY(calc(-50% + 24px)); opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s .6s; color: var(--cink); }
-.hcopy.on { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .7s var(--ease) .15s, transform .9s var(--ease) .15s, visibility 0s; }
+.hcopy { position: absolute; z-index: 2; inset-inline-start: var(--pad); top: 50%; width: min(36vw, 34rem); transform: translateY(calc(-50% + 24px)); opacity: 0; visibility: hidden; transition: opacity .25s ease, transform .4s var(--ease), visibility 0s .25s; color: var(--cink); }
+.hcopy.on { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .35s ease .2s, transform .6s var(--ease) .2s, visibility 0s; }
 html[data-motion="off"] .hcopy { transition: none; }
 .hcopy .kicker { color: var(--csoft); }
 .hcopy .t { text-wrap: balance; font: 500 clamp(2.8rem, 6.4vw, 6.6rem)/.95 var(--display); letter-spacing: -.015em; margin-bottom: 1.4rem; }
@@ -118,6 +124,7 @@ html[dir="rtl"] .hero-play-ico { transform: scaleX(-1); }
     -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent); }
   html[dir="rtl"] .hero-video { transform: scaleX(-1); }
   .hero-play { top: calc(max(4.4rem, calc(50svh - 45vw - 7rem)) + 45vw); inset-inline-end: calc(50% - 2.6rem); }
+  .hero-stage::before, html[dir="ltr"] .hero-stage::before { background: linear-gradient(to top, var(--scrim, transparent) 0, var(--scrim, transparent) 40%, transparent 58%); }
   .hcopy { top: auto; bottom: 7.6rem; width: auto; inset-inline-end: var(--pad); transform: translateY(18px); }
   .hcopy.on { transform: none; }
   .hcopy .t { font-size: clamp(2.3rem, 10.5vw, 3.4rem); margin-bottom: .7rem; }

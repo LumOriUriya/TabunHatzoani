@@ -39,9 +39,9 @@ window.Hero = (function () {
   function source() {
     const st = isMobile() ? "m" : "d"; if (st === set) return; set = st;
     const tm = vid.currentTime || 0, wasOn = !vid.paused;
-    vid.poster = `film/hero/hero-${st}.webp`;
+    vid.poster = `film/hero/hero-${st}.webp?v=2`;
     vid.preload = motionOn() ? "auto" : "metadata";
-    vid.src = `film/hero/hero-${st}.mp4?v=1`;
+    vid.src = `film/hero/hero-${st}.mp4?v=2`;
     if (tm) vid.addEventListener("loadedmetadata", () => { try { vid.currentTime = tm; } catch (e) {} }, { once: true });
     if (wasOn) play();
   }
@@ -80,6 +80,12 @@ window.Hero = (function () {
     const col = rgbStr(bg), ink = inksFor(bg);
     stage.style.setProperty("--film-bg", col);
     stage.style.setProperty("--cink", ink.ink); stage.style.setProperty("--csoft", ink.soft);
+    // grey moments (between chapters) give no ink 4.5:1: a soft scrim on the text side only lifts or deepens the colour
+    // behind the text just enough (dark scrim under light text, cream scrim under dark text)
+    const sc = ink.dark ? [20, 12, 6] : [255, 248, 236], need = hex(ink.soft);
+    let a = 0; while (a < 0.75 && ratio(need, bg.map((v, k) => v + (sc[k] - v) * a)) < 4.7) a += 0.05;
+    stage.style.setProperty("--scrim", `rgba(${sc.join(",")},${a.toFixed(2)})`);
+    stage.dataset.hbg = rgbStr(bg.map((v, k) => v + (sc[k] - v) * a));   // the header sits on the same lifted colour
     hero.style.setProperty("--hero-bg", col);
     const i = chapterAt(tm);
     if (i !== active) {
@@ -102,10 +108,10 @@ window.Hero = (function () {
   // ---------- header colour: the film's live colour while the hero is under it (film.js takes over below) ----------
   const heroIn = () => hero.getBoundingClientRect().bottom > 60;
   function header() {
-    if (!heroIn()) { if (!motionOn()) { root.style.setProperty("--hbg", "#F7F1E7"); root.style.setProperty("--ink", "#2A1A10"); $("top").classList.add("solid"); } return; }
-    root.style.setProperty("--hbg", stage.style.getPropertyValue("--film-bg") || H[0].bg);
+    if (!heroIn()) { $("top").classList.remove("on-hero"); if (!motionOn()) { root.style.setProperty("--hbg", "#F7F1E7"); root.style.setProperty("--ink", "#2A1A10"); $("top").classList.add("solid"); } return; }
+    root.style.setProperty("--hbg", stage.dataset.hbg || H[0].bg);
     root.style.setProperty("--ink", stage.style.getPropertyValue("--cink") || H[0].ink);
-    $("top").classList.remove("solid");
+    $("top").classList.remove("solid"); $("top").classList.add("on-hero");
   }
   addEventListener("scroll", header, { passive: true });
 
