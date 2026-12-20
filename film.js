@@ -91,7 +91,66 @@ window.Film = (function () {
   vids.forEach((v) => v && loadFrames(v));
   addEventListener("resize", () => vids.forEach((v) => v && loadFrames(v)));
   let mvLast = -1;
-  function drawVideo(f) {
+  // ---------- living holds (2026-12-20, "אין כאן וידאו"): at every hold of the filmed chapters a muted loop of the
+  // same real footage (eased ping-pong that opens on the exact scrub frame) is drawn over the still. The still stays
+  // the fallback when autoplay is blocked; motion off never reaches here.
+  const CA = 0.75, CW = 0.45;                                  // clip k plays at chapter offset u in [k+CA, k+CA+CW]: shorter holds
+  const LV = "1", loops = [];
+  const vset = () => (innerWidth <= 900 ? "m" : "d");
+  function mkLoop(h) {
+    const el = document.createElement("video");
+    el.muted = true; el.defaultMuted = true; el.loop = true; el.playsInline = true;
+    el.setAttribute("muted", ""); el.setAttribute("playsinline", ""); el.setAttribute("aria-hidden", "true"); el.tabIndex = -1;
+    el.preload = h ? "none" : "auto";
+    el.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none";
+    const L = { el, h, set: "", go: false };
+    el.addEventListener("playing", () => { L.go = true; });
+    document.body.appendChild(el); return L;
+  }
+  function loopSrc(L) { const st = vset(); if (L.set === st) return; L.set = st; L.go = false; L.el.src = `film/loop/h${L.h + 1}-${st}.mp4?v=${LV}`; }
+  const holds = vids.find((v) => v) ? (vids.find((v) => v).span || 1) : 0;
+  for (let h = 0; h < holds; h++) { const L = mkLoop(h); loops.push(L); if (!h) loopSrc(L); }
+  addEventListener("load", () => loops.forEach((L) => { L.el.preload = "auto"; loopSrc(L); }));
+  addEventListener("resize", () => loops.forEach((L) => { if (L.set) loopSrc(L); }));
+  let hold = -1, holdAt = 0, wd = 0;
+  function setHold(h, now) {
+    if (h === hold) return;
+    const prev = loops[hold]; hold = h; holdAt = now;
+    if (prev) setTimeout(() => { if (loops[hold] !== prev) prev.el.pause(); }, 400);
+    const L = loops[h]; if (!L) return;
+    loopSrc(L); L.go = false;
+    try { L.el.currentTime = 0; } catch (e) {}
+    const pr = L.el.play(); if (pr && pr.catch) pr.catch(() => {});
+  }
+  function liveLoop(now) {                                     // the loop to draw now, and its fade-in alpha
+    const L = loops[hold]; if (!L) return null;
+    if (L.el.paused && now - wd > 700) { wd = now; const pr = L.el.play(); if (pr && pr.catch) pr.catch(() => {}); }
+    if (!L.go && !L.el.paused && L.el.readyState >= 3 && L.el.currentTime > 0) L.go = true;
+    if (!L.go || L.el.readyState < 2 || !L.el.videoWidth) { holdAt = now; return null; }
+    return { el: L.el, a: clamp((now - holdAt) / 450, 0, 1) };
+  }
+  function stopLoops() { if (hold !== -1) { loops.forEach((L) => L.el.pause()); hold = -1; } }
+  function paint(src, sw, sh, cw, ch, alpha) {
+    mg.globalAlpha = alpha;
+    const cover = Math.max(cw / sw, ch / sh);
+    if (isMobile()) {
+      const w = sw * cover, h = sh * cover;
+      mg.drawImage(src, clamp(cw / 2 - w * 0.62, cw - w, 0), (ch - h) / 2, w, h);
+    } else {
+      // desktop: the product at about a third of the width, like the reference; the studio colour fills the rest
+      px1.drawImage(src, 4 * sw / 1600, 4 * sh / 900, 1, 1, 0, 0, 1, 1); const d = px1.getImageData(0, 0, 1, 1).data, bgc = `rgb(${d[0]},${d[1]},${d[2]})`;
+      mg.fillStyle = bgc; mg.fillRect(0, 0, cw, ch);
+      const sc = cover * 0.84, w = sw * sc, h = sh * sc, x = cw * 0.68 - w * 0.6, y = (ch - h) / 2 + ch * 0.03;
+      mg.drawImage(src, x, y, w, h);
+      const fe = 90 * DPR;                                    // feather the frame's edges into the fill
+      [[x, 0, x + fe, 0, x, y, fe, h], [x + w, 0, x + w - fe, 0, x + w - fe, y, fe, h], [0, y, 0, y + fe, x, y, w, fe], [0, y + h, 0, y + h - fe, x, y + h - fe, w, fe]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
+        const gr = mg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, bgc); gr.addColorStop(1, bgc.replace("rgb", "rgba").replace(")", ",0)"));
+        mg.fillStyle = gr; mg.fillRect(rx, ry, rw, rh);
+      });
+    }
+    mg.globalAlpha = 1;
+  }
+  function drawVideo(f, now) {
     const j = vids.findIndex((v) => v), v = vids[j];
     if (!v) return;
     const span = v.span || 1, u = f - j;
@@ -99,13 +158,16 @@ window.Film = (function () {
     mv.style.opacity = o; mv.style.visibility = o < 0.01 ? "hidden" : "visible";
     const glc = window.Film3D && window.Film3D.canvas;      // the 3D layer has nothing to show over the filmed stages
     if (glc) glc.style.visibility = o > 0.02 ? "hidden" : "visible";
-    if (o < 0.01) return;
-    // each clip plays while its chapter takes over, then the new stage holds still until the next one
-    let q;
+    if (o < 0.01) { stopLoops(); return; }
+    // each clip plays while its chapter takes over, then the new stage holds (and lives) until the next one
+    let q, h = -1;
     if (span > 1) {
-      const x = u - 0.82, c = Math.floor(x);
-      q = x < 0 ? 0 : c >= span - 1 ? 1 : (c + clamp((x - c) / 0.3, 0, 1)) / (span - 1);
+      const x = u - CA, c = Math.floor(x);
+      if (x < 0) { q = 0; h = 0; }
+      else if (c >= span - 1) { q = 1; h = span - 1; }
+      else { const fr = (x - c) / CW; q = (c + clamp(fr, 0, 1)) / (span - 1); if (fr >= 1) h = c + 1; }
     } else q = clamp(u / 0.78, 0, 1);
+    if (h >= 0) setHold(h, now); else stopLoops();
     let k = Math.round(q * (v.n - 1));
     // trim: the first frames of clip 1 show only a corner of the chocolate block at the frame's top edge (a lone
     // grey wedge under the header); clip 1 starts at frame v.trim instead, already beside the cookie
@@ -115,24 +177,19 @@ window.Film = (function () {
     if (v.trim && k > 0 && k < v.trim) k = 0;
     const im = v.frames[k];
     const cw = Math.round(mv.clientWidth * DPR), ch = Math.round(mv.clientHeight * DPR);
-    if (!im || (k === mvLast && mv.width === cw && mv.height === ch)) return; mvLast = k;
-    if (mv.width !== cw || mv.height !== ch) { mv.width = cw; mv.height = ch; }
-    const cover = Math.max(cw / im.naturalWidth, ch / im.naturalHeight);
-    if (isMobile()) {
-      const w = im.naturalWidth * cover, h = im.naturalHeight * cover;
-      mg.drawImage(im, clamp(cw / 2 - w * 0.62, cw - w, 0), (ch - h) / 2, w, h);
-    } else {
-      // desktop: the product at about a third of the width, like the reference; the studio colour fills the rest
-      px1.drawImage(im, 4, 4, 1, 1, 0, 0, 1, 1); const d = px1.getImageData(0, 0, 1, 1).data, bgc = `rgb(${d[0]},${d[1]},${d[2]})`;
-      mg.fillStyle = bgc; mg.fillRect(0, 0, cw, ch);
-      const sc = cover * 0.84, w = im.naturalWidth * sc, h = im.naturalHeight * sc, x = cw * 0.68 - w * 0.6, y = (ch - h) / 2 + ch * 0.03;
-      mg.drawImage(im, x, y, w, h);
-      const fe = 90 * DPR;                                    // feather the frame's edges into the fill
-      [[x, 0, x + fe, 0, x, y, fe, h], [x + w, 0, x + w - fe, 0, x + w - fe, y, fe, h], [0, y, 0, y + fe, x, y, w, fe], [0, y + h, 0, y + h - fe, x, y + h - fe, w, fe]].forEach(([x0, y0, x1, y1, rx, ry, rw, rh]) => {
-        const gr = mg.createLinearGradient(x0, y0, x1, y1); gr.addColorStop(0, bgc); gr.addColorStop(1, bgc.replace("rgb", "rgba").replace(")", ",0)"));
-        mg.fillStyle = gr; mg.fillRect(rx, ry, rw, rh);
-      });
+    const lv = h >= 0 ? liveLoop(now) : null;
+    if (lv && lv.a >= 1) {                                     // the loop alone: redraw on every new video frame
+      if (mv.width !== cw || mv.height !== ch) { mv.width = cw; mv.height = ch; }
+      const vt = lv.el.currentTime; if (vt === mvLast && mv.dataset.live === "1") return;
+      mvLast = vt; mv.dataset.live = "1";
+      paint(lv.el, lv.el.videoWidth, lv.el.videoHeight, cw, ch, 1); return;
     }
+    if (!im) return;
+    if (!lv && mv.dataset.live !== "1" && k === mvLast && mv.width === cw && mv.height === ch) return;
+    mvLast = k; mv.dataset.live = lv ? "1" : "0";
+    if (mv.width !== cw || mv.height !== ch) { mv.width = cw; mv.height = ch; }
+    paint(im, im.naturalWidth, im.naturalHeight, cw, ch, 1);
+    if (lv) paint(lv.el, lv.el.videoWidth, lv.el.videoHeight, cw, ch, lv.a);   // crossfade in over the last scrub frame
   }
 
 
@@ -202,7 +259,7 @@ window.Film = (function () {
     stage.classList.toggle("ended", end);
     $("hint").style.opacity = 1 - smooth(0, 0.2, f);
     if (on) drawParts(f, dt, 0); else g.clearRect(0, 0, cv.width, cv.height);
-    if (on) drawVideo(f); else mv.style.visibility = "hidden";
+    if (on) drawVideo(f, now); else { mv.style.visibility = "hidden"; stopLoops(); }
   }
 
   // CTA height below the active text block (desktop)
@@ -215,11 +272,11 @@ window.Film = (function () {
     const dt = Math.min(64, now - last); last = now;
     if (root.dataset.motion === "on") {
       const tg = target();
-      cur += (tg - cur) * Math.min(1, dt / 110);
+      cur += (tg - cur) * (1 - Math.exp(-dt / 140));          // time-based glide
       if (Math.abs(tg - cur) < 0.0005) cur = tg;
       render(cur, now, dt);
       placeCta();
-    }
+    } else stopLoops();
     requestAnimationFrame(loop);
   }
   size(); addEventListener("resize", size);
@@ -231,5 +288,6 @@ window.Film = (function () {
     if (root.dataset.motion === "off") { root.style.setProperty("--hbg", "#F7F1E7"); root.style.setProperty("--ink", "#2A1A10"); $("top").classList.add("solid"); }
   }
   still();
-  return { still, jump: (cat) => cat };
+  return { still, jump: (cat) => cat,
+    loop: () => ({ hold, t: loops[hold] ? +loops[hold].el.currentTime.toFixed(2) : 0, playing: !!(loops[hold] && !loops[hold].el.paused && loops[hold].go) }) };
 })();
