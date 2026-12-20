@@ -74,7 +74,60 @@ html[dir="rtl"] .top nav a { background-position: 100% 100%; }
 html[data-motion="off"] .motion-ico { border: 0; width: 0; height: 0; border-block: 6px solid transparent; border-inline-start: 10px solid currentColor; }
 html[dir="rtl"][data-motion="off"] .motion-ico { transform: scaleX(-1); }
 
-/* ---------- the film ---------- */
+/* ---------- the hero: the client's full cookie film as one ordinary looping video, from page open (hero.js) ---------- */
+.hero { position: relative; }
+.hero-stage { position: relative; height: 100vh; height: 100svh; min-height: 560px; overflow: hidden; background: var(--film-bg, #F4E6D2); color: var(--cink, #2A1A10); }
+.hero-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(0, 0, 0, .10)); }
+/* desktop: the product at about a third of the width opposite the text; the film's edges feather into the page colour,
+   which hero.js samples from the live frame. Mirrored in RTL so the product sits opposite the right-aligned text. */
+.hero-video { --vh: min(88svh, 55vw); position: absolute; top: 50%; height: var(--vh); width: calc(var(--vh) * 16 / 9); inset-inline-end: calc(30vw - var(--vh) * 16 / 9 * .37); transform: translateY(-50%); object-fit: cover; display: block; pointer-events: none;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 88%, transparent), linear-gradient(to bottom, transparent, #000 9%, #000 91%, transparent); mask-composite: intersect; }
+html[dir="rtl"] .hero-video { transform: translateY(-50%) scaleX(-1); }
+.hcopies { position: absolute; inset: 0; pointer-events: none; }
+.hcopy { position: absolute; z-index: 2; inset-inline-start: var(--pad); top: 50%; width: min(36vw, 34rem); transform: translateY(calc(-50% + 24px)); opacity: 0; visibility: hidden; transition: opacity .6s var(--ease), transform .8s var(--ease), visibility 0s .6s; color: var(--cink); }
+.hcopy.on { opacity: 1; visibility: visible; transform: translateY(-50%); transition: opacity .7s var(--ease) .15s, transform .9s var(--ease) .15s, visibility 0s; }
+html[data-motion="off"] .hcopy { transition: none; }
+.hcopy .kicker { color: var(--csoft); }
+.hcopy .t { text-wrap: balance; font: 500 clamp(2.8rem, 6.4vw, 6.6rem)/.95 var(--display); letter-spacing: -.015em; margin-bottom: 1.4rem; }
+html:lang(ar) .hcopy .t { font-weight: 700; line-height: 1.2; font-size: clamp(2.2rem, 5vw, 4.8rem); }
+html:lang(ru) .hcopy .t { font-size: clamp(2.4rem, 5.4vw, 5.6rem); }
+.hcopy .p { max-width: 28rem; color: var(--csoft); font-size: 1.08rem; }
+.hcta { position: absolute; z-index: 3; inset-inline-start: var(--pad); top: calc(50% + var(--cta-y, 10.5rem)); color: var(--cink); display: inline-flex; align-items: center; gap: .6rem; border: 1px solid currentColor; border-radius: 999px; padding: .75rem 1.6rem; text-decoration: none; font-weight: 600; font-size: .95rem; transition: background .3s, color .3s; }
+.hcta::after { content: "←"; }
+html[dir="ltr"] .hcta::after { content: "→"; }
+.hcta:hover { background: var(--cink); color: var(--film-bg); }
+.hhint { position: absolute; z-index: 2; bottom: 2.2rem; left: 50%; transform: translateX(-50%); font-size: .78rem; letter-spacing: .2em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: .6rem; color: var(--csoft); }
+.hhint i { width: 1px; height: 2.6rem; background: currentColor; transform-origin: top; animation: drip 2s var(--ease) infinite; }
+html[data-motion="off"] .hhint i { animation: none; }
+.hindex { position: absolute; z-index: 2; bottom: 2.4rem; left: var(--pad); font: 400 .9rem/1 "Cormorant Garamond", serif; letter-spacing: .2em; color: var(--csoft); }
+html[dir="ltr"] .hindex { left: auto; right: var(--pad); }
+.hrail { position: absolute; z-index: 3; bottom: 2rem; inset-inline-start: var(--pad); display: flex; gap: .5rem; }
+.hrail button { width: 3rem; height: 1.6rem; border: 0; background: transparent; cursor: pointer; position: relative; }
+.hrail button::before, .hrail button::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 1px; background: var(--cink); opacity: .3; }
+.hrail button::after { opacity: 1; transform: scaleX(var(--fill, 0)); transform-origin: right; }
+html[dir="ltr"] .hrail button::after { transform-origin: left; }
+/* motion off / reduced motion: the poster with a play button */
+.hero-play { position: absolute; z-index: 4; top: 50%; inset-inline-end: calc(30vw - 2.6rem); transform: translateY(-50%); width: 5.2rem; height: 5.2rem; border-radius: 50%; border: 0; background: rgba(34, 22, 15, .8); color: #F7F1E7; cursor: pointer; display: grid; place-items: center; box-shadow: 0 10px 30px rgba(0, 0, 0, .25); }
+.hero-play[hidden] { display: none; }
+.hero-play:hover { background: #22160F; }
+.hero-play-ico { width: 0; height: 0; border-block: 13px solid transparent; border-inline-start: 22px solid currentColor; margin-inline-start: 6px; }
+html[dir="rtl"] .hero-play-ico { transform: scaleX(-1); }
+@media (max-width: 900px) {
+  .hero-video { --vh: auto; top: max(4.4rem, calc(50svh - 45vw - 7rem)); inset-inline-end: auto; left: 0; width: 100vw; height: auto; aspect-ratio: 10 / 9; transform: none;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent); mask-image: linear-gradient(to bottom, transparent, #000 9%, #000 86%, transparent); }
+  html[dir="rtl"] .hero-video { transform: scaleX(-1); }
+  .hero-play { top: calc(max(4.4rem, calc(50svh - 45vw - 7rem)) + 45vw); inset-inline-end: calc(50% - 2.6rem); }
+  .hcopy { top: auto; bottom: 7.6rem; width: auto; inset-inline-end: var(--pad); transform: translateY(18px); }
+  .hcopy.on { transform: none; }
+  .hcopy .t { font-size: clamp(2.3rem, 10.5vw, 3.4rem); margin-bottom: .7rem; }
+  .hcopy .p { font-size: 1rem; }
+  .hcta { top: auto; bottom: 4.2rem; padding: .6rem 1.3rem; }
+  .hhint, .hindex { display: none; }
+  .hrail { bottom: 1.4rem; }
+}
+
+/* ---------- the film (pastry chapters, scroll) ---------- */
 .film { position: relative; height: calc(var(--n, 4) * 115vh); }
 .stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: var(--film-bg, #F1E6D3); color: var(--ink); }
 .visual { position: absolute; inset: 0; }
@@ -141,7 +194,7 @@ html[data-motion="off"] .stage { display: none; }
 .chapters li p:not(.kicker) { max-width: 28rem; margin-bottom: 1.6rem; }
 
 /* ---------- sections ---------- */
-section:not(.film) { padding: clamp(5rem, 10vw, 9rem) var(--pad); }
+section:not(.film):not(.hero) { padding: clamp(5rem, 10vw, 9rem) var(--pad); }
 .tabun { background: var(--espresso); color: #F4EADB; display: grid; grid-template-columns: 1fr 1.1fr; gap: clamp(2rem, 6vw, 6rem); align-items: center; }
 .tabun .kicker { color: #CDBBA5; }
 .tabun-ph img { width: 100%; max-width: 34rem; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 999px 999px 4px 4px; }

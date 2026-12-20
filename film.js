@@ -1,4 +1,4 @@
-// Scroll film: a sticky 100vh stage inside a tall section. Scroll progress picks the chapter; each chapter's product
+// Scroll film of the pastry chapters (below the hero video, hero.js): a sticky 100vh stage inside a tall section. Scroll progress picks the chapter; each chapter's product
 // rises in, floats, and leaves up and fades while the seamless backdrop colour morphs into the next chapter's.
 // Everything stops (and the chapters become plain blocks) when html[data-motion="off"].
 window.Film = (function () {
@@ -252,11 +252,13 @@ window.Film = (function () {
     const bg = k ? mix(S[i].bg, S[i + 1].bg, k) : S[i].bg;
     const lead = k > 0.5 ? S[i + 1] : S[i];
     stage.style.setProperty("--film-bg", bg);
-    root.style.setProperty("--ink", lead.ink); root.style.setProperty("--soft", lead.soft);
+    stage.style.setProperty("--ink", lead.ink); stage.style.setProperty("--soft", lead.soft);
     const inFilm = film.getBoundingClientRect().bottom > 80;
-    root.style.setProperty("--hbg", inFilm ? bg : "#F7F1E7");
-    if (!inFilm) { root.style.setProperty("--ink", "#2A1A10"); }
-    $("top").classList.toggle("solid", !inFilm);
+    if (!(window.Hero && window.Hero.inView())) {               // the hero (hero.js) colours the header while it is under it
+      root.style.setProperty("--ink", inFilm ? lead.ink : "#2A1A10"); root.style.setProperty("--soft", lead.soft);
+      root.style.setProperty("--hbg", inFilm ? bg : "#F7F1E7");
+      $("top").classList.toggle("solid", !inFilm);
+    }
     setActive(clamp(Math.round(f - 0.18), 0, n - 1));
     px += (tpx - px) * 0.05; py += (tpy - py) * 0.05;
     const bob = on ? Math.sin(now / 900) : 0;

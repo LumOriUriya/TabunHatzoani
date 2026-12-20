@@ -74,6 +74,7 @@
     window.Film?.still();
     document.querySelectorAll("#chapters a").forEach((a) => (on ? (a.tabIndex = -1) : a.removeAttribute("tabindex")));
     if (on) { root.style.removeProperty("--hbg"); $("top").classList.remove("solid"); }
+    window.Hero?.sync();
   }
   $("motionBtn").onclick = () => {
     root.dataset.motion = root.dataset.motion === "on" ? "off" : "on";
