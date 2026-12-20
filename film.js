@@ -17,9 +17,12 @@ window.Film = (function () {
   const lum = (h) => hex(h).reduce((a, v, i) => a + v * [0.299, 0.587, 0.114][i], 0) / 255;
   const dark = (c) => lum(c.bg) < 0.4;                         // dark stage: text in #F3E6D3
   const src = (c) => (c.imgM && root.dir === "rtl" ? c.imgM : c.img);
+  const CV = "1";                                              // cache version of the pastry clips (film/clip)
   function build() {
     $("prods").innerHTML = S.map((c, i) =>
-      `<div class="prod${c.bleed ? " bleed" : ""}${c.cut ? " cut" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 100 : Math.min(86, c.w * 1.9)}vw"><span class="floor"></span><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} /></div>`).join("");
+      `<div class="prod${c.bleed ? " bleed" : ""}${c.cut ? " cut" : ""}" style="--w:${c.w}vw;--wm:${c.bleed ? 100 : Math.min(86, c.w * 1.9)}vw"><img src="${src(c)}" alt="" ${i ? 'loading="lazy"' : 'fetchpriority="high"'} />` +
+      (c.clip ? `<video class="clip" muted playsinline loop preload="none" aria-hidden="true" tabindex="-1" style="left:${c.clip.l}%;top:${c.clip.t}%;width:${c.clip.w}%;height:${c.clip.h}%;-webkit-mask-image:url(film/clip/${K(i)}-mask.png?v=${CV});mask-image:url(film/clip/${K(i)}-mask.png?v=${CV})"></video>` : "") +
+      `<span class="floor"></span></div>`).join("");
     $("copies").innerHTML = S.map((c, i) =>
       `<div class="copy${dark(c) ? " on-dark" : ""}" style="--cink:${dark(c) ? "#F3E6D3" : c.ink};--csoft:${dark(c) ? "#F3E6D3" : c.soft}"><p class="kicker">${t(`${K(i)}_k`)}</p><p class="t">${t(`${K(i)}_t`)}</p><p class="p">${t(`${K(i)}_p`)}</p></div>`).join("");
     $("chapters").innerHTML = S.map((c, i) =>
@@ -38,6 +41,36 @@ window.Film = (function () {
   build();
 
   const prods = [...$("prods").children], copies = [...$("copies").children], rails = [...$("rail").children];
+  const floors = prods.map((el) => el.querySelector(".floor"));
+
+  // ---------- pastry clips (2026-12-20): each cut-out chapter holds on a real-footage loop of that same pastry (AI video
+  // image-to-video from the cut-out on its chapter colour: steam rising, the pastry floating and turning a little; eased
+  // back to frame 0 = the photo, so the crossfade over the photo is invisible). One plays at a time; the photo stays as the
+  // poster and the fallback when autoplay is refused; motion off never downloads them.
+  const clips = prods.map((el, j) => { const v = el.querySelector("video.clip"); if (!v) return null;
+    v.muted = true; v.defaultMuted = true; const C = { v, j, set: "", go: false, a: 0 };
+    v.addEventListener("playing", () => { C.go = true; }); return C; });
+  const clipSrc = (C) => { if (root.dataset.motion !== "on") return; const st = isMobile() ? "m" : "d"; if (C.set === st) return;
+    C.set = st; C.go = false; C.v.src = `film/clip/${K(C.j)}-${st}.mp4?v=${CV}`; };
+  let clipWd = 0;
+  function clipTick(j, u, now, dt) {                           // fade alpha of chapter j's clip at chapter offset u
+    const C = clips[j]; if (!C) return 0;
+    const want = u > 0.06 && (j === n - 1 || u < 0.8) && root.dataset.motion === "on";   // the last chapter is pinned to the end
+    if (want) {
+      clipSrc(C);
+      if (C.v.paused && now - clipWd > 700) { clipWd = now; if (C.a === 0) { try { C.v.currentTime = 0; } catch (e) {} } const pr = C.v.play(); if (pr && pr.catch) pr.catch(() => {}); }
+      if (!C.go && !C.v.paused && C.v.readyState >= 3 && C.v.currentTime > 0) C.go = true;
+    }
+    const on = want && C.go && C.v.readyState >= 2;
+    C.a = clamp(C.a + (on ? 1 : -1) * dt / 450, 0, 1);
+    if (!want && C.a === 0 && !C.v.paused) { C.v.pause(); C.go = false; }
+    C.v.style.opacity = C.a; C.v.style.visibility = C.a > 0 ? "visible" : "hidden";
+    return C.a;
+  }
+  const preloadClips = () => { if (root.dataset.motion === "on") clips.forEach((C) => { if (C) { C.v.preload = "auto"; clipSrc(C); } }); };
+  addEventListener("load", () => setTimeout(preloadClips, 1500));
+  new MutationObserver(preloadClips).observe(root, { attributes: true, attributeFilter: ["data-motion"] });
+  addEventListener("resize", () => clips.forEach((C) => { if (C && C.set) clipSrc(C); }));
   const cta = $("filmCta");
 
   // ---------- particles: sesame on the light chapters, embers on the dark one ----------
@@ -233,7 +266,8 @@ window.Film = (function () {
     prods.forEach((el, j) => {
       const u = f - j, c = S[j];
       if (c.video || c.inVideo) { el.style.visibility = "hidden"; return; }
-      if (u < (j === firstCut ? -0.32 : -0.1) || u > 1.1 && j < n - 1) { el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+      if (u < (j === firstCut ? -0.32 : -0.1) || u > 1.1 && j < n - 1) { clipTick(j, u, now, dt); el.style.opacity = 0; el.style.visibility = "hidden"; return; }
+      const ca = clipTick(j, u, now, dt);                        // the real footage takes over the hold; the photo hides under it
       el.style.visibility = "visible";
       const lastJ = j === n - 1;
       // rise in; the first cut-out comes up while the film fades, so the stage never shows only background
@@ -244,10 +278,11 @@ window.Film = (function () {
       const rot = c.bleed ? 0 : c.tilt + (1 - e) * -22 + hold * 8 + x * 14;
       const sc = (0.78 + 0.22 * e) * (1 + x * 0.35);
       const tx = c.bleed ? `${mob ? 0 : px * -12}px` : mob ? "-50%" : `${px * -18}px`;
-      const wob = lastJ ? 0 : bob * 8 + py * -14;
+      const wob = lastJ ? 0 : bob * 8 * (1 - ca) + py * -14;     // no code bob while the clip moves the pastry itself
       el.style.transform = `translate(${tx}, calc(-50% + ${y}vh + ${wob}px)) rotate(${rot}deg) scale(${sc})`;
       el.style.opacity = Math.min(e, 1 - x);                      // food is never blurred: it leaves with opacity + movement only
-      el.firstElementChild.style.opacity = 1 - (1 - e) * 0.8 - hold * 0.6 - x;   // floor shadow
+      floors[j].style.opacity = 1 - (1 - e) * 0.8 - hold * 0.6 - x;   // floor shadow
+      el.firstElementChild.style.opacity = ca >= 1 ? 0 : 1;      // the photo (under the clip)
     });
     copies.forEach((el, j) => {
       const u = f - j;
@@ -265,6 +300,7 @@ window.Film = (function () {
     $("hint").style.opacity = 1 - smooth(0, 0.2, f);
     if (on) drawParts(f, dt, 0); else g.clearRect(0, 0, cv.width, cv.height);
     if (on) drawVideo(f, now); else { mv.style.visibility = "hidden"; stopLoops(); }
+    if (!inFilm) clips.forEach((C) => { if (C && !C.v.paused) { C.v.pause(); C.go = false; C.a = 0; C.v.style.opacity = 0; } });
   }
 
   // CTA height below the active text block (desktop)
@@ -281,7 +317,7 @@ window.Film = (function () {
       if (Math.abs(tg - cur) < 0.0005) cur = tg;
       render(cur, now, dt);
       placeCta();
-    } else stopLoops();
+    } else { stopLoops(); clips.forEach((C) => { if (C && !C.v.paused) C.v.pause(); }); }
     requestAnimationFrame(loop);
   }
   size(); addEventListener("resize", size);
@@ -294,5 +330,6 @@ window.Film = (function () {
   }
   still();
   return { still, jump: (cat) => cat,
+    clip: () => clips.filter(Boolean).map((C) => ({ key: K(C.j), a: +C.a.toFixed(2), t: +C.v.currentTime.toFixed(2), playing: !C.v.paused && C.go })),
     loop: () => ({ hold, t: loops[hold] ? +loops[hold].el.currentTime.toFixed(2) : 0, playing: !!(loops[hold] && !loops[hold].el.paused && loops[hold].go) }) };
 })();

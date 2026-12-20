@@ -96,6 +96,10 @@ html[dir="rtl"] .melt { transform: scaleX(-1); }
 html[dir="rtl"] .prod.cut img { -webkit-mask-image: linear-gradient(to right, transparent 0, #000 26%); mask-image: linear-gradient(to right, transparent 0, #000 26%); }
 .prod.cut .floor { left: 18%; right: 8%; }
 html[dir="rtl"] .prod.cut .floor { left: 8%; right: 18%; }
+/* pastry clips: real footage of the same pastry over the photo (film.js); edges feathered into the chapter colour by a mask */
+.prod video.clip { position: absolute; max-width: none; object-fit: fill; pointer-events: none; opacity: 0; visibility: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
+html[dir="rtl"] .prod.cut video.clip { transform: scaleX(-1); }
+.prod img { position: relative; }
 .prod .floor { position: absolute; left: 10%; right: 10%; bottom: -9%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(30, 16, 6, .32), transparent); filter: blur(6px); }
 .copies { position: absolute; inset: 0; pointer-events: none; }
 .copy { position: absolute; inset-inline-start: var(--pad); top: 50%; width: min(36vw, 34rem); transform: translateY(-50%); opacity: 0; }

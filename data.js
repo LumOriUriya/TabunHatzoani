@@ -10,20 +10,21 @@ window.CATEGORIES = ["sambusak", "pastries", "breads", "cakes", "platters"];
 // The scroll film: one product per chapter, floating on a seamless studio colour that morphs into the next.
 // img = the bakery's own photo with the background removed (bgremove.js); the food itself is untouched.
 // 3D (film3d.js): split = opens along the seam with cheese, bounce = sheds seeds, puff = thickness, size3d = width in scene units.
-// w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
+// clip = a real-footage loop (AI video image-to-video from this very cut-out on its chapter colour, film/clip/<key>-d|m.mp4)
+// placed over the photo: l/t/w/h in % of the photo box (steam room above). w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*. Photos are below 4K: the largest originals the bakery has.
 window.STORY = [
   { key: "m1", img: "img/film/stack1.webp", video: { dir: "film/stack", n: 303, span: 5, trim: 9 }, bg: "#F4E6D2", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
   { key: "m2", inVideo: true, img: "img/film/stack2.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
   { key: "m3", inVideo: true, img: "img/film/stack3.webp", bg: "#C7864C", ink: "#1E0E04", soft: "#2A1408", go: "#menu", cat: "cakes" },
   { key: "m4", inVideo: true, img: "img/film/stack4.webp", bg: "#F2E4D0", ink: "#2A1A10", soft: "#6A5140", go: "#menu", cat: "cakes" },
   { key: "m5", inVideo: true, img: "img/film/stack5.webp", bg: "#3A2418", ink: "#F4EADB", soft: "#D8C3A8", go: "#menu", cat: "cakes" },
-  { key: "c2", img: "img/film/sambusak.webp", bg: "#EFDFC5", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
-  { key: "c3", img: "img/film/bourekas.webp", bg: "#E3C79F", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
-  { key: "c4", img: "img/film/rolls.webp", bg: "#D2A46F", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
+  { key: "c2", clip: { l: -12.00, t: -60.16, w: 124.00, h: 182.22 }, img: "img/film/sambusak.webp", bg: "#EFDFC5", ink: "#2A1A10", soft: "#6A5140", w: 42, tilt: -6, go: "#menu", cat: "sambusak", split: true, puff: 0.5, size3d: 3.9 },
+  { key: "c3", clip: { l: -12.00, t: -65.34, w: 124.00, h: 189.62 }, img: "img/film/bourekas.webp", bg: "#E3C79F", ink: "#2A1A10", soft: "#5A4231", w: 38, tilt: 5, go: "#menu", cat: "pastries", puff: 0.5, size3d: 3.4 },
+  { key: "c4", clip: { l: -62.65, t: -60.00, w: 225.30, h: 182.00 }, img: "img/film/rolls.webp", bg: "#D2A46F", ink: "#24160C", soft: "#47301E", w: 17, tilt: -3, go: "#menu", cat: "breads", bounce: true, puff: 0.7, size3d: 1.7 },
   // cut: the photo's own cropped end faces the screen edge and fades into the backdrop, so the bread sits whole inside the
   // frame (no longer cut off by the edge, 2026-12-18); imgM = mirrored for RTL layouts. bg: the cut-out holds deepen from
   // cream (c2) through sand and golden to a deep toast crust (c5) as the items bake.
-  { key: "c5", img: "img/film/sambusak2-c.webp", imgM: "img/film/sambusak2-cm.webp", cut: true, bg: "#5E3A20", ink: "#F4EADB", soft: "#E6D3BB", w: 44, tilt: -3, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
+  { key: "c5", clip: { l: -12.00, t: -70.85, w: 124.00, h: 197.50 }, img: "img/film/sambusak2-c.webp", imgM: "img/film/sambusak2-cm.webp", cut: true, bg: "#5E3A20", ink: "#F4EADB", soft: "#E6D3BB", w: 44, tilt: -3, go: "#branches", embers: true, split: true, puff: 0.55, size3d: 5.2 },
 ];
 
 // Built-in menu: shown until the products table exists in the DB (and if the DB cannot be reached).
