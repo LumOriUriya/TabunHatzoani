@@ -107,10 +107,15 @@ window.Film = (function () {
     el.addEventListener("playing", () => { L.go = true; });
     document.body.appendChild(el); return L;
   }
-  function loopSrc(L) { const st = vset(); if (L.set === st) return; L.set = st; L.go = false; L.el.src = `film/loop/h${L.h + 1}-${st}.mp4?v=${LV}`; }
+  const motionOn = () => root.dataset.motion === "on";       // motion off: no loop is ever downloaded
+  function loopSrc(L) { if (!motionOn()) return; const st = vset(); if (L.set === st) return; L.set = st; L.go = false; L.el.src = `film/loop/h${L.h + 1}-${st}.mp4?v=${LV}`; }
   const holds = vids.find((v) => v) ? (vids.find((v) => v).span || 1) : 0;
   for (let h = 0; h < holds; h++) { const L = mkLoop(h); loops.push(L); if (!h) loopSrc(L); }
-  addEventListener("load", () => loops.forEach((L) => { L.el.preload = "auto"; loopSrc(L); }));
+  let pageLoaded = false;
+  const preloadAll = () => { if (pageLoaded && motionOn()) loops.forEach((L) => { L.el.preload = "auto"; loopSrc(L); }); };
+  addEventListener("load", () => { pageLoaded = true; preloadAll(); });
+  new MutationObserver(() => { if (motionOn()) { if (loops[0]) loopSrc(loops[0]); preloadAll(); } })
+    .observe(root, { attributes: true, attributeFilter: ["data-motion"] });
   addEventListener("resize", () => loops.forEach((L) => { if (L.set) loopSrc(L); }));
   let hold = -1, holdAt = 0, wd = 0;
   function setHold(h, now) {
