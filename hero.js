@@ -1,6 +1,6 @@
 // Hero (2026-12-20, client: "הוידאו בהתחלה תמיד"): the client's full 20 s cookie film plays as one ordinary muted looping
 // <video> from page open, with no scrolling. The chapter text, the progress bars and the page colour follow the video's own
-// clock (requestVideoFrameCallback), never the scroll. The pastry chapters below stay in the scroll film (film.js).
+// clock (requestVideoFrameCallback), never the scroll. The pastry chapters below are plain looping videos too (chapters.js).
 // Motion off (top-bar button or prefers-reduced-motion): no autoplay; the poster shows with a play button.
 window.Hero = (function () {
   const H = window.HERO, t = window.t, n = H.length;
@@ -40,7 +40,7 @@ window.Hero = (function () {
     const st = isMobile() ? "m" : "d"; if (st === set) return; set = st;
     const tm = vid.currentTime || 0, wasOn = !vid.paused;
     vid.poster = `film/hero/hero-${st}.webp?v=2`;
-    vid.preload = motionOn() ? "auto" : "metadata";
+    vid.preload = motionOn() ? "auto" : "metadata"; vid.autoplay = motionOn();
     vid.src = `film/hero/hero-${st}.mp4?v=2`;
     if (tm) vid.addEventListener("loadedmetadata", () => { try { vid.currentTime = tm; } catch (e) {} }, { once: true });
     if (wasOn) play();
@@ -53,6 +53,8 @@ window.Hero = (function () {
   const kick = () => { if (!waiting) return; waiting = false; ["pointerdown", "touchstart", "scroll", "keydown", "wheel"].forEach((ev) => removeEventListener(ev, kick)); play(); };
   function play() {
     if (!motionOn() || !inView) return;
+    // play() before the first frames are buffered fires "waiting" (a visible stall): start once the browser can play through
+    if (vid.readyState < 3) { if (!vid._wait) { vid._wait = 1; vid.addEventListener("canplay", () => { vid._wait = 0; play(); }, { once: true }); } return; }
     const pr = vid.play();
     if (pr && pr.catch) pr.catch(() => {                        // autoplay refused: start on the first touch, scroll or key
       if (waiting) return; waiting = true;
@@ -105,7 +107,7 @@ window.Hero = (function () {
   else { const tick = () => { if (!vid.paused) frame(vid.currentTime); requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
   ["timeupdate", "seeked", "loadeddata"].forEach((ev) => vid.addEventListener(ev, () => frame(vid.currentTime)));
 
-  // ---------- header colour: the film's live colour while the hero is under it (film.js takes over below) ----------
+  // ---------- header colour: the film's live colour while the hero is under it (chapters.js takes over below) ----------
   const heroIn = () => hero.getBoundingClientRect().bottom > 60;
   function header() {
     if (!heroIn()) { $("top").classList.remove("on-hero"); if (!motionOn()) { root.style.setProperty("--hbg", "#F7F1E7"); root.style.setProperty("--ink", "#2A1A10"); $("top").classList.add("solid"); } return; }
@@ -120,6 +122,7 @@ window.Hero = (function () {
     const on = motionOn();
     $("heroPlay").hidden = on;
     stage.classList.toggle("paused", !on);
+    vid.autoplay = on;
     if (on) { vid.preload = "auto"; play(); } else vid.pause();
     frame(vid.currentTime || 0);
   }

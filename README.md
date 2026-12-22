@@ -3,12 +3,10 @@
 Lumou demo site for Tabun Hatzoani (bakery & café, Tel Mond / Tzoran / Kadima). Static, GitHub Pages.
 
 - `index.html` + `styles.css`: the page. Hebrew default, he/en/ru/ar switcher.
-- `film3d.js`: the 3D product film (three.js, `vendor/`): each chapter's product is the bakery's real photo puffed into a lit solid
-  (colour texture `img/film/*-t.webp` + height map `*-h.png`), rotating and lifting with the scroll, splitting open with cheese strands,
-  shedding sesame; embers on the dark chapter. Falls back to the 2D cut-outs without WebGL.
-- `film.js`: the scroll film. A sticky stage, one product per chapter (`STORY` in `data.js`), seamless studio colour
-  morphing between chapters, sesame/ember particles. Stops entirely under `html[data-motion="off"]`, where the chapters
-  render as plain blocks (`#chapters`).
+- `hero.js`: the hero film, one ordinary muted looping video (`film/hero`); chapter text follows the video clock.
+- `chapters.js`: the pastry chapters (`STORY` in `data.js`) as plain sections one after another, each with its cut-out photo,
+  a muted looping video over it (`film/clip/<key>-d|m.mp4`, poster `<key>-poster.webp`), text, CTA, counter and bars.
+  Videos preload a screen ahead and play only while on screen; motion off shows the posters. Nothing follows the scroll.
 - `app.js`: menu grid + filters, product dialog, branches, motion button, Supabase overrides.
 - `data.js`: built-in menu (`PRODUCTS`, `PRODUCT_TR`), film chapters (`STORY`). `brand.js`: contact facts.
 - `admin.html/js`: Google sign-in (LumOriUriya only), products with photo upload and optional in-browser background

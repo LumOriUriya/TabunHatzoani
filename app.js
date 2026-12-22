@@ -72,7 +72,6 @@
     $("motionLbl").textContent = on ? t("motion_stop") : t("motion_play");
     $("motionBtn").title = $("motionLbl").textContent;
     window.Film?.still();
-    document.querySelectorAll("#chapters a").forEach((a) => (on ? (a.tabIndex = -1) : a.removeAttribute("tabindex")));
     if (on) { root.style.removeProperty("--hbg"); $("top").classList.remove("solid"); }
     window.Hero?.sync();
   }
