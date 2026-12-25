@@ -79,6 +79,7 @@ window.Hero = (function () {
   function chapterAt(tm) { let i = 0; for (let k = 0; k < n; k++) if (tm >= H[k].at) i = k; return i; }
   function frame(tm) {
     const s = sample(); if (s) bg = s;
+    if (s && tm > 0) stage.classList.add("live");            // real film frames are on screen: drop the still behind them
     const col = rgbStr(bg), ink = inksFor(bg);
     stage.style.setProperty("--film-bg", col);
     stage.style.setProperty("--cink", ink.ink); stage.style.setProperty("--csoft", ink.soft);

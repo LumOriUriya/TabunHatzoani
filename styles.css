@@ -87,6 +87,8 @@ html[dir="rtl"][data-motion="off"] .motion-ico { transform: scaleX(-1); }
 html[dir="rtl"] .hero-video { transform: translateY(-50%) scaleX(-1); }
 .hero-poster { z-index: 0; }
 .hero-stage .hero-video:not(.hero-poster) { z-index: 0; }
+/* once the film draws its own frames the still under it goes: it showed through the film's feathered edges as a pale frame */
+.hero-stage.live .hero-poster { visibility: hidden; }
 /* text-side scrim: hero.js sets its strength so the text keeps 4.5:1 even on the grey frames between chapters */
 .hero-stage::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(to left, var(--scrim, transparent) 0, var(--scrim, transparent) 38%, transparent 62%); transition: background .3s; }
 html[dir="ltr"] .hero-stage::before { background: linear-gradient(to right, var(--scrim, transparent) 0, var(--scrim, transparent) 38%, transparent 62%); }
