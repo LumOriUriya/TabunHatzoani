@@ -12,7 +12,6 @@ Lumou demo site for Tabun Hatzoani (bakery & café, Tel Mond / Tzoran / Kadima).
 - `admin.html/js`: Google sign-in (LumOriUriya only), products with photo upload and optional in-browser background
   cleanup (`bgremove.js`), translations per product, site settings.
 - `supabase/setup.sql`: schema `tabun_hatzoani`, bucket, RLS, LumouHub row.
-- `tools/`: `cut.py` (background removal for film cut-outs), `shots.py`, `langtest.py` (axe, 4 langs × 3 sizes × motion).
 
 Photos: the bakery's own (tabunhatzoani.com), largest originals available (below 4K). Film cut-outs: `img/film/`.
 

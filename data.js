@@ -20,7 +20,7 @@ window.HERO = [
 
 // The pastry chapters: ordinary full-screen sections, one product each on its studio colour.
 // img = the bakery's own photo with the background removed (bgremove.js); the food itself is untouched.
-// clip = a real-footage loop (AI video image-to-video from this very cut-out on its chapter colour, film/clip/<key>-d|m.mp4)
+// clip = a real-footage loop (a loop made from this very cut-out on its chapter colour, film/clip/<key>-d|m.mp4)
 // placed over the photo: l/t/w/h in % of the photo box (steam room above). It plays as a normal muted looping video while
 // the section is on screen. w = how wide the product sits on desktop (vw); text = i18n keys c<n>_*.
 window.STORY = [
