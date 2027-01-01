@@ -1,4 +1,4 @@
-// Site wording in four languages (Lumou standard). Hebrew is the default (BRAND.lang).
+// Site wording in four languages (Lumgate standard). Hebrew is the default (BRAND.lang).
 // Russian and Arabic were written by Claude and need a native-speaker pass before a real launch.
 // Language order: ?lang= → saved choice (siteLang) → the brand's default. The <head> script sets lang/dir before paint.
 window.LANGS = { he: "עברית", en: "English", ru: "Русский", ar: "العربية" };
