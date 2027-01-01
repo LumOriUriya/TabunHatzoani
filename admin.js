@@ -1,5 +1,6 @@
 (function () {
-  const ADMIN_EMAIL = "lumoriuriya@gmail.com";
+  const ADMIN_EMAIL = "lumgateuriya@gmail.com";
+  const ADMINS = [ADMIN_EMAIL, "lumoriuriya@gmail.com"];
   const B = window.BRAND;
   const sb = window.supabase.createClient(window.DB.url, window.DB.key);
   const $ = (id) => document.getElementById(id);
@@ -23,9 +24,9 @@
   async function route() {
     const { data } = await sb.auth.getSession();
     const email = data.session?.user?.email?.toLowerCase();
-    if (email && email !== ADMIN_EMAIL) {
+    if (email && !ADMINS.includes(email)) {
       await sb.auth.signOut();
-      $("loginMsg").textContent = `${email} לא מורשה. הכניסה רק עם LumOriUriya@gmail.com.`;
+      $("loginMsg").textContent = `${email} לא מורשה. הכניסה רק עם LumGateUriya@gmail.com.`;
       return route();
     }
     $("loginView").hidden = !!email;
